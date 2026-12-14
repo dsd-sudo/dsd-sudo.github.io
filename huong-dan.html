@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hướng dẫn — Thư viện Kiến trúc</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span data-site-name>ARCH.SKP</span>
+      </a>
+      <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false">MENU</button>
+      <nav class="nav-links" id="navLinks" aria-label="Điều hướng chính">
+        <a class="nav-link" href="index.html">Thư viện</a>
+          <a class="nav-link active" href="huong-dan.html">Hướng dẫn</a>
+          <a class="nav-link" href="faq.html">Hỏi đáp</a>
+          <a class="nav-link" href="gioi-thieu.html">Giới thiệu</a>
+          <a class="nav-link" href="lien-he.html">Liên hệ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section class="page-hero">
+        <div>
+          <p class="eyebrow">02 / Tài liệu kỹ thuật</p>
+          <h1 class="page-title">Hướng dẫn sử dụng</h1>
+          <p class="page-desc">Các mẹo cơ bản giúp tải, cài đặt plugin SketchUp, nạp Lisp CAD và tối ưu file gọn nhẹ khi đưa vào công trình thực tế.</p>
+        </div>
+        <div class="hero-meta">
+          <div>CHUYÊN MỤC: <strong>SKETCHUP &amp; CAD TIPS</strong></div>
+        </div>
+      </section>
+
+      <section class="post-list">
+        <article class="post">
+          <div class="post-meta">Bài viết 01 · Tối ưu file SketchUp</div>
+          <h2>Cách làm nhẹ file .skp trước khi đưa vào công trình</h2>
+          <p>Model tải về đôi khi chứa vật liệu hoặc component dư thừa. Trước khi chèn vào file tổng, bạn nên mở riêng model và dọn sạch theo 3 bước:</p>
+          <ol>
+            <li>Vào <code>Window → Model Info → Statistics</code>.</li>
+            <li>Bấm <code>Purge Unused</code> để xóa toàn bộ thành phần không dùng tới.</li>
+            <li>Kiểm tra lại kích thước bằng công cụ <code>Tape Measure (T)</code> để đảm bảo đúng tỷ lệ mm.</li>
+          </ol>
+        </article>
+
+        <article class="post">
+          <div class="post-meta">Bài viết 02 · Plugin SketchUp</div>
+          <h2>Cách cài file Plugin đuôi .rbz vào SketchUp</h2>
+          <p>Trong SketchUp, vào <code>Window → Extension Manager</code>, bấm nút <code>Install Extension</code>, chọn tệp <code>.rbz</code> vừa tải về từ Google Drive rồi khởi động lại phần mềm nếu cần.</p>
+        </article>
+
+        <article class="post">
+          <div class="post-meta">Bài viết 03 · Lisp CAD</div>
+          <h2>Cách nạp Lisp (.lsp) dùng cố định trong AutoCAD</h2>
+          <p>Gõ lệnh <code>AP</code> (<code>APPLOAD</code>), chọn file <code>.lsp</code> rồi bấm <code>Load</code>. Để AutoCAD tự nạp mỗi lần mở, bấm thêm <code>Contents...</code> ở mục <code>Startup Suite</code> và thêm file vào danh sách.</p>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; <span data-site-name>ARCH.SKP</span> — Chia sẻ tài nguyên Kiến trúc &amp; SketchUp miễn phí.</span>
+      <span class="footer-mono">FORMAT: .SKP · .RBZ · .LSP · GOOGLE DRIVE</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="models.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>

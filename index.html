@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thư viện — Thư viện Kiến trúc</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span data-site-name>ARCH.SKP</span>
+      </a>
+      <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false">MENU</button>
+      <nav class="nav-links" id="navLinks" aria-label="Điều hướng chính">
+        <a class="nav-link active" href="index.html">Thư viện</a>
+          <a class="nav-link" href="huong-dan.html">Hướng dẫn</a>
+          <a class="nav-link" href="faq.html">Hỏi đáp</a>
+          <a class="nav-link" href="gioi-thieu.html">Giới thiệu</a>
+          <a class="nav-link" href="lien-he.html">Liên hệ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section class="page-hero">
+        <div>
+          <p class="eyebrow">01 / Danh mục lưu trữ</p>
+          <h1 class="page-title">Thư viện tài nguyên kiến trúc</h1>
+          <p class="page-desc" data-site-tagline>Thư viện model SketchUp, Plugin, Lisp CAD và tài nguyên kiến trúc chọn lọc, chia sẻ miễn phí.</p>
+        </div>
+        <div class="hero-meta">
+          <div>TỔNG SỐ: <strong id="totalModels">00</strong> MỤC</div>
+          <div>ĐỊNH DẠNG: <strong>.SKP · .RBZ · .LSP</strong></div>
+        </div>
+      </section>
+
+      <nav class="category-bar" id="categoryBar" aria-label="Chuyên mục thư viện"></nav>
+
+      <section class="toolbar" aria-label="Tìm kiếm và lọc thẻ">
+        <div class="toolbar-top">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="searchInput" class="search-input" placeholder="Tìm theo tên model, plugin, lisp, phiên bản..." autocomplete="off">
+            <button type="button" id="searchClear" class="search-clear" aria-label="Xóa từ khóa">&times;</button>
+          </div>
+          <span class="result-count" id="resultCount"></span>
+        </div>
+        <div class="tag-bar" id="tagBar" role="group" aria-label="Lọc theo thẻ phụ"></div>
+      </section>
+
+      <section class="model-grid" id="modelGrid" aria-label="Danh sách tài nguyên"></section>
+
+      <div class="modal-backdrop" id="quickViewModal" aria-hidden="true" role="dialog" aria-modal="true">
+        <div class="modal-dialog">
+          <div class="modal-media" id="modalMedia"></div>
+          <div class="modal-content">
+            <div class="modal-top">
+              <div class="card-specs" id="modalSpecs" style="margin:0;"></div>
+              <button type="button" class="modal-close" id="modalClose" aria-label="Đóng">&times;</button>
+            </div>
+            <h2 class="card-title" id="modalTitle" style="font-size:20px;"></h2>
+            <p class="card-desc" id="modalDesc"></p>
+            <div class="card-tags" id="modalTags"></div>
+            <div id="modalAction" style="margin-top:auto;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; <span data-site-name>ARCH.SKP</span> — Chia sẻ tài nguyên Kiến trúc &amp; SketchUp miễn phí.</span>
+      <span class="footer-mono">FORMAT: .SKP · .RBZ · .LSP · GOOGLE DRIVE</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="models.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>

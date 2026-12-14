@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giới thiệu — Thư viện Kiến trúc</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span data-site-name>ARCH.SKP</span>
+      </a>
+      <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false">MENU</button>
+      <nav class="nav-links" id="navLinks" aria-label="Điều hướng chính">
+        <a class="nav-link" href="index.html">Thư viện</a>
+          <a class="nav-link" href="huong-dan.html">Hướng dẫn</a>
+          <a class="nav-link" href="faq.html">Hỏi đáp</a>
+          <a class="nav-link active" href="gioi-thieu.html">Giới thiệu</a>
+          <a class="nav-link" href="lien-he.html">Liên hệ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section class="page-hero">
+        <div>
+          <p class="eyebrow">04 / Thông tin</p>
+          <h1 class="page-title">Giới thiệu</h1>
+          <p class="page-desc">Góc lưu trữ nhỏ chia sẻ các khối 3D kiến trúc, nội thất, Plugin SketchUp và Lisp CAD gọn gàng, dễ tái sử dụng.</p>
+        </div>
+        <div class="hero-meta">
+          <div>PHIÊN BẢN: <strong>1.1</strong></div>
+        </div>
+      </section>
+
+      <section class="about-grid">
+        <div class="editorial-block">
+          <h2>Về thư viện này</h2>
+          <p>Đây là trang web cá nhân dùng để lưu trữ và chia sẻ miễn phí các file SketchUp (.skp), Plugin (.rbz), Lisp CAD (.lsp) và tài nguyên thiết kế sưu tầm hoặc tự dựng trong quá trình làm việc.</p>
+          <p>Mục tiêu của trang là giữ giao diện gọn gàng, không quảng cáo rườm rà, tập trung vào ảnh xem trước rõ ràng, thông số phiên bản cụ thể và link tải trực tiếp từ Google Drive.</p>
+          <p>Bạn có thể chỉnh sửa trực tiếp nội dung này trong file <code>gioi-thieu.html</code> để thêm vài dòng giới thiệu về bản thân hoặc định hướng thiết kế của bạn.</p>
+        </div>
+
+        <div class="editorial-block">
+          <h2>Điều kiện sử dụng tài nguyên</h2>
+          <div class="license-list">
+            <div class="license-item">
+              <strong>Miễn phí tải về</strong>
+              <span>Sử dụng tự do cho đồ án sinh viên, luyện tập dựng hình và diễn họa cá nhân.</span>
+            </div>
+            <div class="license-item">
+              <strong>Không thương mại hóa file gốc</strong>
+              <span>Không đóng gói bán lại hoặc đăng tải lại file nguyên bản lên nền tảng thu phí.</span>
+            </div>
+            <div class="license-item">
+              <strong>Tôn trọng tác giả</strong>
+              <span>Nếu chia sẻ lại model, plugin hoặc lisp từ nguồn bên thứ ba, vui lòng giữ nguyên thông tin tác giả.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; <span data-site-name>ARCH.SKP</span> — Chia sẻ tài nguyên Kiến trúc &amp; SketchUp miễn phí.</span>
+      <span class="footer-mono">FORMAT: .SKP · .RBZ · .LSP · GOOGLE DRIVE</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="models.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>

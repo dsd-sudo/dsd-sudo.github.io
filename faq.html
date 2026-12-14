@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hỏi đáp — Thư viện Kiến trúc</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span data-site-name>ARCH.SKP</span>
+      </a>
+      <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false">MENU</button>
+      <nav class="nav-links" id="navLinks" aria-label="Điều hướng chính">
+        <a class="nav-link" href="index.html">Thư viện</a>
+          <a class="nav-link" href="huong-dan.html">Hướng dẫn</a>
+          <a class="nav-link active" href="faq.html">Hỏi đáp</a>
+          <a class="nav-link" href="gioi-thieu.html">Giới thiệu</a>
+          <a class="nav-link" href="lien-he.html">Liên hệ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section class="page-hero">
+        <div>
+          <p class="eyebrow">03 / Giải đáp nhanh</p>
+          <h1 class="page-title">Câu hỏi thường gặp</h1>
+          <p class="page-desc">Tổng hợp những thắc mắc phổ biến về bản quyền sử dụng, định dạng file và cách đóng góp tài nguyên.</p>
+        </div>
+        <div class="hero-meta">
+          <div>CẬP NHẬT: <strong>THƯỜNG XUYÊN</strong></div>
+        </div>
+      </section>
+
+      <section class="faq-list">
+        <details open>
+          <summary>Các file trong thư viện có hoàn toàn miễn phí không?</summary>
+          <div class="faq-answer">
+            <p>Có. Toàn bộ model SketchUp, Plugin, Lisp CAD và tài nguyên khác đều được chia sẻ miễn phí cho mục đích học tập, nghiên cứu và tham khảo thiết kế.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Tôi có được dùng model cho dự án thương mại không?</summary>
+          <div class="faq-answer">
+            <p>Bạn hãy thay đoạn này bằng quy định riêng của bạn (ví dụ: cho phép dùng trong phối cảnh dự án thực tế nhưng không được bán lại file gốc dưới mọi hình thức).</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Tại sao một số mục ghi "Chưa có link tải"?</summary>
+          <div class="faq-answer">
+            <p>Đó là các mục đang trong quá trình dọn sạch layer/vật liệu hoặc đang chờ cập nhật link Google Drive mới. Bạn có thể quay lại sau hoặc nhắn qua trang Liên hệ.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Link tải Google Drive bị lỗi hoặc hết lượt tải thì làm sao?</summary>
+          <div class="faq-answer">
+            <p>Nếu link hỏng hoặc Google Drive tạm giới hạn lượt tải trong ngày, bạn vui lòng báo tên mục qua trang Liên hệ để mình kiểm tra và bổ sung link dự phòng.</p>
+          </div>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; <span data-site-name>ARCH.SKP</span> — Chia sẻ tài nguyên Kiến trúc &amp; SketchUp miễn phí.</span>
+      <span class="footer-mono">FORMAT: .SKP · .RBZ · .LSP · GOOGLE DRIVE</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="models.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>
