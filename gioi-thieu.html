@@ -78,7 +78,17 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="models.js"></script>
-  <script src="site.js"></script>
+  <script>
+    (function () {
+      var v = Date.now(), m = document.createElement("script");
+      m.src = "models.js?v=" + v;
+      m.onload = m.onerror = function () {
+        var s = document.createElement("script");
+        s.src = "site.js?v=" + v;
+        document.body.appendChild(s);
+      };
+      document.body.appendChild(m);
+    })();
+  </script>
 </body>
 </html>
