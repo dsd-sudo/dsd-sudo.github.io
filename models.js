@@ -29,6 +29,17 @@ const CATEGORIES = [
 const MODELS = [
 
   {
+    name: "Tủ Áo Kính Sọc",
+    category: "Nội thất",
+    format: ".skp",
+    desc: "Hệ tủ áo cánh kính sọc khung vòm phối gỗ nâu và cánh phẳng trắng, tích hợp kệ hở và ngăn kéo bo góc. Phù hợp phối cảnh nội thất phòng ngủ.",
+    image: "images/tu-ao-kinh-soc.jpg",
+    version: "SketchUp 2021",
+    size: "304 KB",
+    tags: ["Tủ Áo 02"],
+    link: "https://drive.google.com/file/d/10H2Oj5Oef3PChNeb7iQqf705tzQVEiaf/view?usp=drive_link"
+  },
+  {
     name: "Tủ Bar 01",
     category: "Nội thất",
     format: ".skp",
