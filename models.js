@@ -29,6 +29,17 @@ const CATEGORIES = [
 const MODELS = [
 
   {
+    name: "tu_ao_bo_goc_vom_600",
+    category: "Nội thất",
+    format: ".skp",
+    desc: "Tủ áo kết hợp hốc vòm gỗ và cạnh bo góc mềm mại, hệ cánh phẳng hiện đại. Phù hợp dựng phối cảnh nội thất phòng ngủ.",
+    image: "images/tu-ao-bo-goc-vom-600.jpg",
+    version: "SketchUp 2021",
+    size: "236 KB",
+    tags: ["Tủ Áo Bo Góc Vòm"],
+    link: "https://drive.google.com/file/d/1P-dwW2VWEnBa5pZPX-6XrPmW-1OppMgI/view?usp=drive_link"
+  },
+  {
     name: "Tủ bếp chữ L tối giản",
     category: "Nội thất",
     format: ".skp",
