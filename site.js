@@ -28,6 +28,87 @@
 
   // Toast helper
   let toastTimer = null;
+
+  // Global counters (Abacus public counter API, no API key required)
+  const COUNTER_NS = "dsd-sudo-github-io";
+  const COUNTER_BASE = "https://abacus.jasoncameron.dev";
+  const dlCache = Object.create(null);
+  const dlPending = Object.create(null);
+
+  function slugKey(name) {
+    const clean = String(name || "item")
+      .replace(/[đĐ]/g, "d")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "");
+    return "dl_" + (clean || "item");
+  }
+
+  function formatDlText(val) {
+    return typeof val === "number" ? val.toLocaleString("vi-VN") + " lượt tải" : "— lượt tải";
+  }
+
+  function updateDlElements(key) {
+    const text = formatDlText(dlCache[key]);
+    document.querySelectorAll('[data-dl-key="' + key + '"]').forEach((el) => {
+      el.textContent = text;
+    });
+  }
+
+  function fetchCounter(action, key, opts) {
+    return fetch(COUNTER_BASE + "/" + action + "/" + COUNTER_NS + "/" + encodeURIComponent(key), opts)
+      .then((res) => {
+        if (res.status === 404) return 0;
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json().then((d) => (typeof d.value === "number" ? d.value : 0));
+      });
+  }
+
+  function ensureDownloadCount(key) {
+    if (typeof dlCache[key] === "number" || dlPending[key]) return;
+    dlPending[key] = true;
+    fetchCounter("get", key)
+      .then((val) => {
+        dlCache[key] = val;
+        updateDlElements(key);
+      })
+      .catch(() => {})
+      .finally(() => {
+        delete dlPending[key];
+      });
+  }
+
+  function trackDownload(key) {
+    if (typeof dlCache[key] === "number") {
+      dlCache[key] += 1;
+      updateDlElements(key);
+    }
+    fetchCounter("hit", key, { keepalive: true })
+      .then((val) => {
+        dlCache[key] = val;
+        updateDlElements(key);
+      })
+      .catch(() => {});
+  }
+
+  (function initVisitCounter() {
+    const visitsEl = document.getElementById("siteVisits");
+    let action = "hit";
+    try {
+      if (sessionStorage.getItem("arch_skp_visited")) {
+        action = "get";
+      } else {
+        sessionStorage.setItem("arch_skp_visited", "1");
+      }
+    } catch (_) {}
+    fetchCounter(action, "site_visits")
+      .then((val) => {
+        if (visitsEl) visitsEl.textContent = val.toLocaleString("vi-VN");
+      })
+      .catch(() => {});
+  })();
   function showToast(msg) {
     const toast = document.getElementById("toast");
     if (!toast) return;
@@ -256,14 +337,23 @@
         mediaEl.innerHTML = placeholderSvg(cat);
       }
 
-      specsEl.textContent =
-        "NO. " +
-        String(indexNum).padStart(2, "0") +
-        " · " +
-        cat.toUpperCase() +
-        " · " +
-        (model.version || "Chuẩn") +
-        (model.size ? " · " + model.size : "");
+      const dlKey = slugKey(model.name);
+      specsEl.innerHTML =
+        escapeHtml(
+          "NO. " +
+            String(indexNum).padStart(2, "0") +
+            " · " +
+            cat.toUpperCase() +
+            " · " +
+            (model.version || "Chuẩn") +
+            (model.size ? " · " + model.size : "")
+        ) +
+        ' · <span data-dl-key="' +
+        escapeHtml(dlKey) +
+        '">' +
+        escapeHtml(formatDlText(dlCache[dlKey])) +
+        "</span>";
+      ensureDownloadCount(dlKey);
       titleEl.textContent = model.name || "Tài nguyên";
       descEl.textContent = model.desc || "";
       tagsEl.innerHTML = (model.tags || [])
@@ -272,12 +362,18 @@
 
       if (hasValidLink(model.link)) {
         actionEl.innerHTML =
-          '<a class="btn-download" href="' +
+          '<a class="btn-download" data-dl-track="' +
+          escapeHtml(dlKey) +
+          '" href="' +
           escapeHtml(model.link.trim()) +
           '" target="_blank" rel="noopener noreferrer">' +
           "<span>Tải file (" +
           escapeHtml(fmt) +
           ") từ Google Drive</span><span>↗</span></a>";
+        const modalBtn = actionEl.querySelector("[data-dl-track]");
+        if (modalBtn) {
+          modalBtn.addEventListener("click", () => trackDownload(dlKey));
+        }
       } else {
         actionEl.innerHTML =
           '<span class="btn-download disabled"><span>Chưa có link tải</span><span>—</span></span>';
@@ -375,8 +471,13 @@
             .map((t) => '<span class="card-tag">' + escapeHtml(t) + "</span>")
             .join("");
 
+          const dlKey = slugKey(model.name);
+          ensureDownloadCount(dlKey);
+
           const btnHtml = valid
-            ? '<a class="btn-download" href="' +
+            ? '<a class="btn-download" data-dl-track="' +
+              escapeHtml(dlKey) +
+              '" href="' +
               escapeHtml(model.link.trim()) +
               '" target="_blank" rel="noopener noreferrer">' +
               "<span>Tải file (" +
@@ -406,6 +507,11 @@
             escapeHtml(model.version || "SketchUp") +
             "</span>" +
             (model.size ? '<span class="dot"></span><span>' + escapeHtml(model.size) + "</span>" : "") +
+            '<span class="dot"></span><span data-dl-key="' +
+            escapeHtml(dlKey) +
+            '">' +
+            escapeHtml(formatDlText(dlCache[dlKey])) +
+            "</span>" +
             "</div>" +
             '<h2 class="card-title">' +
             escapeHtml(model.name) +
@@ -440,6 +546,14 @@
         thumb.addEventListener("click", () => {
           const i = Number(thumb.getAttribute("data-open-modal"));
           if (safeModels[i]) openModal(safeModels[i], i + 1);
+        });
+      });
+
+      // Track per-item download clicks
+      gridEl.querySelectorAll("[data-dl-track]").forEach((link) => {
+        link.addEventListener("click", () => {
+          const key = link.getAttribute("data-dl-track");
+          if (key) trackDownload(key);
         });
       });
     }
