@@ -29,6 +29,17 @@ const CATEGORIES = [
 const MODELS = [
 
   {
+    name: "Tủ Bar 01",
+    category: "Nội thất",
+    format: ".skp",
+    desc: "Tủ bar kết hợp tủ rượu cánh kính vòm, phần dưới cánh nan sọc hiện đại kèm khoang tủ rượu vang. Phù hợp phối cảnh phòng ăn hoặc phòng khách.",
+    image: "images/tu-bar-01.jpg",
+    version: "SketchUp 2021",
+    size: "244 KB",
+    tags: ["Tủ Bar 01"],
+    link: "https://drive.google.com/file/d/1WnTWUHRLz9Y5rLpBcJxbLY7703Icb6CH/view?usp=drive_link"
+  },
+  {
     name: "tu_ao_bo_goc_vom_600",
     category: "Nội thất",
     format: ".skp",
