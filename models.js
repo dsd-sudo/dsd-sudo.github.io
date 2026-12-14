@@ -40,28 +40,6 @@ const MODELS = [
     link: "https://drive.google.com/file/d/1P-dwW2VWEnBa5pZPX-6XrPmW-1OppMgI/view?usp=drive_link"
   },
   {
-    name: "Tủ bếp chữ L tối giản",
-    category: "Nội thất",
-    format: ".skp",
-    desc: "Hệ tủ bếp chữ L phong cách tối giản, phối gỗ sồi sáng và cánh phẳng trắng mờ. Đã chia group gọn gàng, sẵn sàng đưa vào phối cảnh nội thất.",
-    image: "images/tu-bep-chu-l.jpg",
-    version: "SketchUp 2021",
-    size: "12 MB",
-    tags: ["Tủ", "Bếp"],
-    link: "https://drive.google.com"
-  },
-  {
-    name: "Bàn làm việc kết hợp kệ tường",
-    category: "Nội thất",
-    format: ".skp",
-    desc: "Cụm bàn học và làm việc kiến trúc khung thép đen mờ, mặt gỗ tần bì tự nhiên kèm hệ kệ treo tối giản. Phù hợp phòng làm việc hoặc studio nhỏ.",
-    image: "images/ban-lam-viec-toi-gian.jpg",
-    version: "SketchUp 2021",
-    size: "8.4 MB",
-    tags: ["Bàn làm việc", "Kệ gỗ"],
-    link: "https://drive.google.com"
-  },
-  {
     name: "Plugin dọn rác & giảm dung lượng file (Mẫu)",
     category: "Plugin SketchUp",
     format: ".rbz",
