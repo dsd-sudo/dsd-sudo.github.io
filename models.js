@@ -27,17 +27,7 @@ const CATEGORIES = [
 // - tags: từ khóa phụ để lọc sâu hơn trong từng chuyên mục.
 // - link: link chia sẻ Google Drive (bắt đầu bằng https://). Nếu để trống, nút hiện "Chưa có link tải".
 const MODELS = [
-  {
-    name: "Mặt tiền nhà phố 3 tầng bê tông trần",
-    category: "Kiến trúc",
-    format: ".skp",
-    desc: "Khối kiến trúc mặt tiền nhà phố nhiệt đới kết hợp bê tông trần, gạch bông gió và hệ lam gỗ chắn nắng. Đã tối ưu dung lượng, dễ chỉnh kích thước.",
-    image: "images/mat-tien-nha-pho.jpg",
-    version: "SketchUp 2021",
-    size: "18.5 MB",
-    tags: ["Nhà phố", "Mặt tiền"],
-    link: "https://drive.google.com"
-  },
+
   {
     name: "Tủ bếp chữ L tối giản",
     category: "Nội thất",
