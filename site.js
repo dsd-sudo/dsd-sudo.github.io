@@ -12,8 +12,6 @@
     const canvas = document.getElementById("archCanvas");
     if (!canvas || !canvas.getContext) return;
     const ctx = canvas.getContext("2d");
-    const reduceMotion =
-      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let width = 0;
     let height = 0;
@@ -21,10 +19,21 @@
     let time = 0;
     const pointer = { x: 0.5, y: 0.45, tx: 0.5, ty: 0.45 };
 
+    // Architectural drafting nodes that drift slowly across the canvas
+    const nodes = Array.from({ length: 22 }, (_, i) => ({
+      bx: (i * 0.173 + 0.08) % 1,
+      by: (i * 0.291 + 0.12) % 1,
+      ampX: 18 + (i % 5) * 9,
+      ampY: 14 + (i % 4) * 8,
+      speed: 0.35 + (i % 6) * 0.08,
+      phase: i * 1.15,
+      accent: i % 3 === 0
+    }));
+
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
+      width = window.innerWidth || document.documentElement.clientWidth || 1280;
+      height = window.innerHeight || document.documentElement.clientHeight || 720;
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -42,106 +51,149 @@
     );
 
     function drawFrame() {
-      pointer.x += (pointer.tx - pointer.x) * 0.04;
-      pointer.y += (pointer.ty - pointer.y) * 0.04;
+      pointer.x += (pointer.tx - pointer.x) * 0.05;
+      pointer.y += (pointer.ty - pointer.y) * 0.05;
 
-      const px = (pointer.x - 0.5) * 44;
-      const py = (pointer.y - 0.5) * 32;
+      const px = (pointer.x - 0.5) * 60;
+      const py = (pointer.y - 0.5) * 44;
 
       ctx.clearRect(0, 0, width, height);
 
-      // Subtle radial architectural glow
-      const glow = ctx.createRadialGradient(
-        width * 0.72 + px * 0.8,
-        height * 0.28 + py * 0.8,
-        10,
-        width * 0.72 + px * 0.8,
-        height * 0.28 + py * 0.8,
-        Math.max(width, height) * 0.65
-      );
-      glow.addColorStop(0, "rgba(200, 109, 68, 0.14)");
-      glow.addColorStop(0.45, "rgba(200, 109, 68, 0.04)");
+      // 1. Warm architectural ambient glow
+      const gx = width * 0.72 + px * 0.9;
+      const gy = height * 0.32 + py * 0.9;
+      const glow = ctx.createRadialGradient(gx, gy, 20, gx, gy, Math.max(width, height) * 0.65);
+      glow.addColorStop(0, "rgba(217, 122, 74, 0.24)");
+      glow.addColorStop(0.45, "rgba(200, 109, 68, 0.08)");
       glow.addColorStop(1, "rgba(13, 13, 12, 0)");
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, width, height);
 
-      // 1. Parametric flowing architectural ribbons
-      const ribbonCount = 14;
-      for (let i = 0; i < ribbonCount; i++) {
-        const ratio = i / (ribbonCount - 1);
-        const yBase = height * (0.22 + ratio * 0.58);
-        const amp = 36 + ratio * 38;
-        const phase = time * 0.55 + i * 0.34;
-
+      // 2. Subtle architectural perspective grid on lower horizon
+      const horizonY = height * 0.62 + py * 0.25;
+      const vanishX = width * 0.52 + px * 0.5;
+      ctx.strokeStyle = "rgba(244, 241, 234, 0.07)";
+      ctx.lineWidth = 0.75;
+      for (let g = -8; g <= 8; g++) {
         ctx.beginPath();
-        for (let x = -40; x <= width + 40; x += 36) {
-          const nx = x / Math.max(width, 1);
-          const wave =
-            Math.sin(nx * 4.2 + phase) * amp +
-            Math.cos(nx * 2.1 - phase * 0.6) * (amp * 0.45);
-          const y = yBase + wave + py * (0.3 + ratio * 0.7);
-          if (x === -40) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        const alpha = 0.045 + Math.sin(ratio * Math.PI) * 0.095;
-        ctx.strokeStyle =
-          i % 3 === 0
-            ? "rgba(200, 109, 68, " + alpha.toFixed(3) + ")"
-            : "rgba(244, 241, 234, " + (alpha * 0.55).toFixed(3) + ")";
-        ctx.lineWidth = i % 3 === 0 ? 1.1 : 0.7;
+        ctx.moveTo(vanishX + g * 28, horizonY);
+        ctx.lineTo(vanishX + g * 210, height + 40);
+        ctx.stroke();
+      }
+      for (let h = 1; h <= 6; h++) {
+        const yLine = horizonY + Math.pow(h / 6, 1.85) * (height - horizonY + 30);
+        ctx.beginPath();
+        ctx.moveTo(0, yLine);
+        ctx.lineTo(width, yLine);
         ctx.stroke();
       }
 
-      // 2. Sculptural modernist arches & golden-ratio arcs
-      const archCenterX = width * 0.76 + px * 1.1;
-      const archCenterY = height * 0.54 + py * 0.9;
+      // 3. Flowing parametric architectural ribbons
+      const ribbonCount = 15;
+      for (let i = 0; i < ribbonCount; i++) {
+        const ratio = i / (ribbonCount - 1);
+        const yBase = height * (0.18 + ratio * 0.62);
+        const amp = 42 + ratio * 46;
+        const phase = time * 0.8 + i * 0.36;
+
+        ctx.beginPath();
+        for (let x = -40; x <= width + 40; x += 28) {
+          const nx = x / Math.max(width, 1);
+          const wave =
+            Math.sin(nx * 4.4 + phase) * amp +
+            Math.cos(nx * 2.2 - phase * 0.65) * (amp * 0.48);
+          const y = yBase + wave + py * (0.35 + ratio * 0.65);
+          if (x === -40) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        const alpha = 0.14 + Math.sin(ratio * Math.PI) * 0.32;
+        ctx.strokeStyle =
+          i % 3 === 0
+            ? "rgba(217, 122, 74, " + alpha.toFixed(3) + ")"
+            : "rgba(244, 241, 234, " + (alpha * 0.5).toFixed(3) + ")";
+        ctx.lineWidth = i % 3 === 0 ? 1.5 : 0.9;
+        ctx.stroke();
+      }
+
+      // 4. Sculptural modernist arches & golden-ratio arcs
+      const archCenterX = width * 0.74 + px * 1.1;
+      const archCenterY = height * 0.52 + py * 0.9;
       for (let k = 0; k < 5; k++) {
-        const r = Math.min(width, height) * (0.16 + k * 0.075);
-        const tilt = Math.sin(time * 0.35 + k * 0.5) * 0.14;
+        const r = Math.min(width, height) * (0.14 + k * 0.075);
+        const tilt = Math.sin(time * 0.55 + k * 0.6) * 0.22;
         ctx.save();
         ctx.translate(archCenterX, archCenterY);
         ctx.rotate(tilt);
+
         ctx.beginPath();
-        ctx.arc(0, 0, r, Math.PI * 0.95, Math.PI * 2.05);
+        ctx.arc(0, 0, r, Math.PI * 0.92, Math.PI * 2.08);
         ctx.strokeStyle =
           k === 1 || k === 3
-            ? "rgba(200, 109, 68, 0.24)"
-            : "rgba(244, 241, 234, 0.09)";
-        ctx.lineWidth = k === 1 ? 1.3 : 0.8;
+            ? "rgba(232, 148, 98, 0.5)"
+            : "rgba(244, 241, 234, 0.2)";
+        ctx.lineWidth = k === 1 ? 1.8 : 1.05;
         ctx.stroke();
 
-        // Vertical architectural columns / drop lines
+        // Architectural column drop lines
         ctx.beginPath();
         ctx.moveTo(-r, 0);
-        ctx.lineTo(-r, r * 0.65);
+        ctx.lineTo(-r, r * 0.7);
         ctx.moveTo(r, 0);
-        ctx.lineTo(r, r * 0.65);
-        ctx.strokeStyle = "rgba(244, 241, 234, 0.05)";
-        ctx.lineWidth = 0.7;
+        ctx.lineTo(r, r * 0.7);
+        ctx.strokeStyle = "rgba(244, 241, 234, 0.12)";
+        ctx.lineWidth = 0.85;
         ctx.stroke();
         ctx.restore();
       }
 
-      // 3. Cantilevered perspective planes & subtle drafting nodes
-      const planeX = width * 0.16 - px * 0.6;
-      const planeY = height * 0.26 - py * 0.5;
+      // 5. Cantilevered wireframe planes
+      const planeX = width * 0.12 - px * 0.65;
+      const planeY = height * 0.22 - py * 0.55;
       for (let p = 0; p < 3; p++) {
-        const offset = p * 26 + Math.sin(time * 0.45 + p) * 8;
+        const offset = p * 28 + Math.sin(time * 0.7 + p) * 12;
         ctx.strokeStyle =
-          p === 1 ? "rgba(200, 109, 68, 0.18)" : "rgba(244, 241, 234, 0.06)";
-        ctx.lineWidth = 0.8;
+          p === 1 ? "rgba(217, 122, 74, 0.42)" : "rgba(244, 241, 234, 0.16)";
+        ctx.lineWidth = p === 1 ? 1.3 : 0.9;
         ctx.strokeRect(
           planeX + offset,
           planeY + offset * 0.6,
-          160 + p * 30,
-          90 + p * 18
+          170 + p * 34,
+          96 + p * 20
         );
       }
 
-      if (!reduceMotion) {
-        time += 0.012;
-        requestAnimationFrame(drawFrame);
+      // 6. Drifting luminous drafting nodes + connecting hairlines
+      const pts = nodes.map((n) => ({
+        x: n.bx * width + Math.sin(time * n.speed + n.phase) * n.ampX + px * 0.4,
+        y: n.by * height + Math.cos(time * n.speed * 0.9 + n.phase) * n.ampY + py * 0.4,
+        accent: n.accent
+      }));
+
+      for (let a = 0; a < pts.length; a++) {
+        for (let b = a + 1; b < pts.length; b++) {
+          const dx = pts[a].x - pts[b].x;
+          const dy = pts[a].y - pts[b].y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 170) {
+            const lineAlpha = (1 - dist / 170) * 0.18;
+            ctx.beginPath();
+            ctx.moveTo(pts[a].x, pts[a].y);
+            ctx.lineTo(pts[b].x, pts[b].y);
+            ctx.strokeStyle = "rgba(217, 122, 74, " + lineAlpha.toFixed(3) + ")";
+            ctx.lineWidth = 0.75;
+            ctx.stroke();
+          }
+        }
+        ctx.beginPath();
+        ctx.arc(pts[a].x, pts[a].y, pts[a].accent ? 2.4 : 1.5, 0, Math.PI * 2);
+        ctx.fillStyle = pts[a].accent
+          ? "rgba(232, 148, 98, 0.75)"
+          : "rgba(244, 241, 234, 0.42)";
+        ctx.fill();
       }
+
+      time += 0.016;
+      requestAnimationFrame(drawFrame);
     }
 
     resize();
