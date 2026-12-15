@@ -3,72 +3,107 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ARCH.SKP — Thư viện Kiến trúc</title>
+  <title>ARCH.SKP — Thư viện tài nguyên kiến trúc</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261215-2">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261215-3">
 </head>
-<body class="has-arch-canvas">
-  <canvas id="archCanvas" class="arch-canvas" aria-hidden="true"></canvas>
+<body class="landing-page">
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-photo" id="bgPhoto"></div>
+    <div class="bg-vignette"></div>
+    <canvas id="archCanvas" class="arch-canvas"></canvas>
+  </div>
 
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="index.html">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span data-site-name>ARCH.SKP</span>
-      </a>
-      <div class="header-actions">
-        <button type="button" class="lang-switch" id="langToggle" aria-label="Switch language">
-          <span data-lang="vi" class="active">VI</span>
-          <span class="lang-sep">/</span>
-          <span data-lang="en">EN</span>
-        </button>
-        <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false">MENU</button>
+    <div class="container">
+      <div class="header-inner">
+        <a class="brand" href="index.html">
+          <svg class="brand-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7" />
+            <polyline points="12 2 12 12 21 17" />
+            <polyline points="12 12 3 17" />
+            <polygon points="12 7 16.5 9.5 16.5 14.5 12 17 7.5 14.5 7.5 9.5" opacity="0.65" />
+          </svg>
+          <span data-site-name>ARCH.SKP</span>
+        </a>
+        <nav class="nav-links" id="navLinks" aria-label="Điều hướng chính">
+          <a class="nav-link active" href="index.html" data-i18n="nav_library">Thư viện</a>
+          <a class="nav-link" href="huong-dan.html" data-i18n="nav_guide">Hướng dẫn</a>
+          <a class="nav-link" href="faq.html" data-i18n="nav_faq">Hỏi đáp</a>
+          <a class="nav-link" href="gioi-thieu.html" data-i18n="nav_about">Giới thiệu</a>
+          <a class="nav-link" href="lien-he.html" data-i18n="nav_contact">Liên hệ</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="lang-switch" id="langToggle" aria-label="Switch language">
+            <span data-lang="vi" class="active">VI</span>
+            <span class="lang-sep">/</span>
+            <span data-lang="en">EN</span>
+          </button>
+          <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false">MENU</button>
+        </div>
       </div>
-      <nav class="nav-links" id="navLinks" aria-label="Điều hướng chính">
-        <a class="nav-link active" href="index.html" data-i18n="nav_library">Thư viện</a>
-        <a class="nav-link" href="huong-dan.html" data-i18n="nav_guide">Hướng dẫn</a>
-        <a class="nav-link" href="faq.html" data-i18n="nav_faq">Hỏi đáp</a>
-        <a class="nav-link" href="gioi-thieu.html" data-i18n="nav_about">Giới thiệu</a>
-        <a class="nav-link" href="lien-he.html" data-i18n="nav_contact">Liên hệ</a>
-      </nav>
     </div>
   </header>
 
   <main>
     <div class="container">
-      <section class="page-hero page-hero-compact">
-        <div>
-          <p class="eyebrow" data-i18n="hero_eyebrow">01 / ARCHIVE STUDIO</p>
-          <h1 class="page-title" data-i18n="hero_title">Thư viện tài nguyên kiến trúc</h1>
-          <p class="page-desc" data-site-tagline data-i18n="hero_desc">Model SketchUp, Plugin, Lisp CAD chọn lọc — chạm để xem chi tiết.</p>
+      <section class="hero-stage">
+        <div class="hero-grid">
+          <div class="hero-left">
+            <p class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              <span data-i18n="hero_eyebrow">01 / ARCHIVE STUDIO</span>
+            </p>
+            <h1 class="page-title" data-i18n="hero_title">Thư viện tài nguyên<br>kiến trúc</h1>
+            <p class="page-desc" data-site-tagline data-i18n="hero_desc">Thư viện model SketchUp, Plugin, Lisp CAD &amp; Tài nguyên kiến trúc chọn lọc, chia sẻ miễn phí</p>
+
+            <nav class="category-bar" id="categoryBar" aria-label="Chuyên mục thư viện"></nav>
+
+            <form class="hero-search-form" id="searchForm" role="search">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="searchInput" class="search-input" placeholder="Tìm nhanh theo tên, định dạng, từ khóa..." autocomplete="off">
+                <button type="button" id="searchClear" class="search-clear" aria-label="Xóa từ khóa">&times;</button>
+                <button type="submit" class="btn-gold" id="searchSubmit" data-i18n="search_btn">Tìm kiếm</button>
+              </div>
+            </form>
+
+            <div class="tag-bar" id="tagBar" role="group" aria-label="Thẻ phổ biến"></div>
+          </div>
+
+          <aside class="hero-stats-card" aria-label="Thống kê thư viện">
+            <div class="stat-row">
+              <span data-i18n="stat_total">Tổng tài nguyên:</span>
+              <strong id="totalModels">00</strong>
+            </div>
+            <div class="stat-row">
+              <span data-i18n="stat_visits">Truy cập:</span>
+              <strong id="siteVisits">—</strong>
+            </div>
+            <div class="stat-row">
+              <span data-i18n="stat_format">Định dạng:</span>
+              <strong class="stat-mono">.SKP · .RBZ · .LSP</strong>
+            </div>
+          </aside>
         </div>
-        <div class="hero-meta">
-          <div><span data-i18n="stat_total">TỔNG SỐ</span>: <strong id="totalModels">00</strong></div>
-          <div><span data-i18n="stat_visits">TRUY CẬP</span>: <strong id="siteVisits">—</strong></div>
-          <div><span data-i18n="stat_format">ĐỊNH DẠNG</span>: <strong>.SKP · .RBZ · .LSP</strong></div>
-        </div>
+
+        <a href="#librarySection" class="scroll-cue">
+          <span data-i18n="scroll_hint">Cuộn xuống để khám phá thư viện</span>
+          <span class="scroll-arrow" aria-hidden="true">↓</span>
+        </a>
       </section>
 
-      <nav class="category-bar" id="categoryBar" aria-label="Chuyên mục thư viện"></nav>
-
-      <section class="toolbar" aria-label="Tìm kiếm và lọc thẻ">
-        <div class="toolbar-top">
-          <div class="search-box">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <circle cx="11" cy="11" r="7"></circle>
-              <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input type="text" id="searchInput" class="search-input" placeholder="Tìm nhanh theo tên, định dạng..." autocomplete="off">
-            <button type="button" id="searchClear" class="search-clear" aria-label="Xóa từ khóa">&times;</button>
-          </div>
+      <section class="library-section" id="librarySection" aria-label="Danh sách tài nguyên">
+        <div class="library-head">
           <span class="result-count" id="resultCount"></span>
         </div>
-        <div class="tag-bar" id="tagBar" role="group" aria-label="Lọc theo thẻ phụ"></div>
+        <div class="model-grid model-grid-minimal" id="modelGrid"></div>
       </section>
-
-      <section class="model-grid model-grid-minimal" id="modelGrid" aria-label="Danh sách tài nguyên"></section>
 
       <div class="modal-backdrop" id="quickViewModal" aria-hidden="true" role="dialog" aria-modal="true">
         <div class="modal-dialog modal-dialog-textonly">

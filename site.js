@@ -7,9 +7,10 @@
       ? CATEGORIES
       : defaultCats;
 
-  // ---------- Animated Architectural Art Canvas ----------
-  (function initArchCanvas() {
+  // ---------- Animated Depth Light-Trails & Parallax Background ----------
+  (function initDepthLightMotion() {
     const canvas = document.getElementById("archCanvas");
+    const bgPhoto = document.getElementById("bgPhoto");
     if (!canvas || !canvas.getContext) return;
     const ctx = canvas.getContext("2d");
 
@@ -17,18 +18,27 @@
     let height = 0;
     let dpr = 1;
     let time = 0;
-    const pointer = { x: 0.5, y: 0.45, tx: 0.5, ty: 0.45 };
+    const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
 
-    // Architectural drafting nodes that drift slowly across the canvas
-    const nodes = Array.from({ length: 22 }, (_, i) => ({
-      bx: (i * 0.173 + 0.08) % 1,
-      by: (i * 0.291 + 0.12) % 1,
-      ampX: 18 + (i % 5) * 9,
-      ampY: 14 + (i % 4) * 8,
-      speed: 0.35 + (i % 6) * 0.08,
-      phase: i * 1.15,
-      accent: i % 3 === 0
+    // Volumetric bokeh light particles at 3 depth layers (z: 0.25 far -> 1.0 near)
+    const motes = Array.from({ length: 48 }, (_, i) => ({
+      x: (i * 0.137 + 0.04) % 1,
+      y: (i * 0.241 + 0.07) % 1,
+      z: 0.25 + ((i * 19) % 100) / 130,
+      r: 1.2 + ((i * 7) % 10) * 0.35,
+      vx: 0.00018 + ((i % 5) * 0.00009),
+      vy: -0.00012 - ((i % 4) * 0.00007),
+      phase: i * 0.9
     }));
+
+    // Sweeping curved light-trail paths matching the futuristic bridges
+    const streams = [
+      { yStart: 0.96, yCtrl: 0.68, yEnd: 0.42, xStart: 0.62, xCtrl: 0.84, xEnd: 1.06, speed: 0.28, len: 0.26, w: 2.6, warm: true },
+      { yStart: 1.02, yCtrl: 0.76, yEnd: 0.52, xStart: 0.52, xCtrl: 0.78, xEnd: 1.04, speed: 0.22, len: 0.3, w: 2.0, warm: false },
+      { yStart: 0.92, yCtrl: 0.62, yEnd: 0.36, xStart: 0.72, xCtrl: 0.9, xEnd: 1.08, speed: 0.34, len: 0.22, w: 1.6, warm: true },
+      { yStart: 0.46, yCtrl: 0.34, yEnd: 0.02, xStart: 0.48, xCtrl: 0.76, xEnd: 0.92, speed: 0.16, len: 0.24, w: 1.8, warm: true },
+      { yStart: 0.88, yCtrl: 0.58, yEnd: 0.48, xStart: 0.98, xCtrl: 0.72, xEnd: 0.44, speed: 0.19, len: 0.2, w: 1.4, warm: false }
+    ];
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -50,148 +60,106 @@
       { passive: true }
     );
 
-    function drawFrame() {
-      pointer.x += (pointer.tx - pointer.x) * 0.05;
-      pointer.y += (pointer.ty - pointer.y) * 0.05;
+    function quadPoint(p0, p1, p2, tVal) {
+      const inv = 1 - tVal;
+      return inv * inv * p0 + 2 * inv * tVal * p1 + tVal * tVal * p2;
+    }
 
-      const px = (pointer.x - 0.5) * 60;
-      const py = (pointer.y - 0.5) * 44;
+    function drawFrame() {
+      pointer.x += (pointer.tx - pointer.x) * 0.04;
+      pointer.y += (pointer.ty - pointer.y) * 0.04;
+
+      const ox = (pointer.x - 0.5) * 28;
+      const oy = (pointer.y - 0.5) * 18;
+
+      // Subtle 3D camera parallax drift on the architectural photo
+      if (bgPhoto) {
+        const driftX = Math.sin(time * 0.18) * 10 - ox * 0.65;
+        const driftY = Math.cos(time * 0.14) * 7 - oy * 0.55;
+        bgPhoto.style.transform =
+          "translate3d(" + driftX.toFixed(1) + "px, " + driftY.toFixed(1) + "px, 0) scale(1.07)";
+      }
 
       ctx.clearRect(0, 0, width, height);
+      ctx.globalCompositeOperation = "lighter";
 
-      // 1. Warm architectural ambient glow
-      const gx = width * 0.72 + px * 0.9;
-      const gy = height * 0.32 + py * 0.9;
-      const glow = ctx.createRadialGradient(gx, gy, 20, gx, gy, Math.max(width, height) * 0.65);
-      glow.addColorStop(0, "rgba(217, 122, 74, 0.24)");
-      glow.addColorStop(0.45, "rgba(200, 109, 68, 0.08)");
-      glow.addColorStop(1, "rgba(13, 13, 12, 0)");
-      ctx.fillStyle = glow;
+      // 1. Soft atmospheric volumetric light bloom pulsing on the right
+      const pulse = 0.85 + Math.sin(time * 0.9) * 0.15;
+      const bloomX = width * 0.78 - ox * 0.5;
+      const bloomY = height * 0.58 - oy * 0.5;
+      const bloom = ctx.createRadialGradient(
+        bloomX,
+        bloomY,
+        10,
+        bloomX,
+        bloomY,
+        Math.max(width, height) * 0.45
+      );
+      bloom.addColorStop(0, "rgba(244, 200, 130, " + (0.14 * pulse).toFixed(3) + ")");
+      bloom.addColorStop(0.5, "rgba(220, 145, 78, " + (0.05 * pulse).toFixed(3) + ")");
+      bloom.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = bloom;
       ctx.fillRect(0, 0, width, height);
 
-      // 2. Subtle architectural perspective grid on lower horizon
-      const horizonY = height * 0.62 + py * 0.25;
-      const vanishX = width * 0.52 + px * 0.5;
-      ctx.strokeStyle = "rgba(244, 241, 234, 0.07)";
-      ctx.lineWidth = 0.75;
-      for (let g = -8; g <= 8; g++) {
-        ctx.beginPath();
-        ctx.moveTo(vanishX + g * 28, horizonY);
-        ctx.lineTo(vanishX + g * 210, height + 40);
-        ctx.stroke();
-      }
-      for (let h = 1; h <= 6; h++) {
-        const yLine = horizonY + Math.pow(h / 6, 1.85) * (height - horizonY + 30);
-        ctx.beginPath();
-        ctx.moveTo(0, yLine);
-        ctx.lineTo(width, yLine);
-        ctx.stroke();
-      }
+      // 2. Flowing golden light-trails along sweeping curves
+      streams.forEach((s, idx) => {
+        const head = (time * s.speed + idx * 0.23) % 1.35;
+        const tail = Math.max(0, head - s.len);
+        const clampedHead = Math.min(1, head);
+        if (clampedHead <= tail) return;
 
-      // 3. Flowing parametric architectural ribbons
-      const ribbonCount = 15;
-      for (let i = 0; i < ribbonCount; i++) {
-        const ratio = i / (ribbonCount - 1);
-        const yBase = height * (0.18 + ratio * 0.62);
-        const amp = 42 + ratio * 46;
-        const phase = time * 0.8 + i * 0.36;
+        const x0 = s.xStart * width - ox * 0.8;
+        const y0 = s.yStart * height - oy * 0.8;
+        const x1 = s.xCtrl * width - ox * 1.1;
+        const y1 = s.yCtrl * height - oy * 1.1;
+        const x2 = s.xEnd * width - ox * 0.6;
+        const y2 = s.yEnd * height - oy * 0.6;
 
-        ctx.beginPath();
-        for (let x = -40; x <= width + 40; x += 28) {
-          const nx = x / Math.max(width, 1);
-          const wave =
-            Math.sin(nx * 4.4 + phase) * amp +
-            Math.cos(nx * 2.2 - phase * 0.65) * (amp * 0.48);
-          const y = yBase + wave + py * (0.35 + ratio * 0.65);
-          if (x === -40) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+        const steps = 22;
+        for (let k = 0; k < steps; k++) {
+          const tA = tail + ((clampedHead - tail) * k) / steps;
+          const tB = tail + ((clampedHead - tail) * (k + 1)) / steps;
+          const ax = quadPoint(x0, x1, x2, tA);
+          const ay = quadPoint(y0, y1, y2, tA);
+          const bx = quadPoint(x0, x1, x2, tB);
+          const by = quadPoint(y0, y1, y2, tB);
+
+          const fade = Math.sin((k / steps) * Math.PI);
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.strokeStyle = s.warm
+            ? "rgba(255, 214, 148, " + (fade * 0.55).toFixed(3) + ")"
+            : "rgba(255, 240, 215, " + (fade * 0.35).toFixed(3) + ")";
+          ctx.lineWidth = s.w * (0.5 + fade * 0.9);
+          ctx.lineCap = "round";
+          ctx.stroke();
         }
-        const alpha = 0.14 + Math.sin(ratio * Math.PI) * 0.32;
-        ctx.strokeStyle =
-          i % 3 === 0
-            ? "rgba(217, 122, 74, " + alpha.toFixed(3) + ")"
-            : "rgba(244, 241, 234, " + (alpha * 0.5).toFixed(3) + ")";
-        ctx.lineWidth = i % 3 === 0 ? 1.5 : 0.9;
-        ctx.stroke();
-      }
+      });
 
-      // 4. Sculptural modernist arches & golden-ratio arcs
-      const archCenterX = width * 0.74 + px * 1.1;
-      const archCenterY = height * 0.52 + py * 0.9;
-      for (let k = 0; k < 5; k++) {
-        const r = Math.min(width, height) * (0.14 + k * 0.075);
-        const tilt = Math.sin(time * 0.55 + k * 0.6) * 0.22;
-        ctx.save();
-        ctx.translate(archCenterX, archCenterY);
-        ctx.rotate(tilt);
+      // 3. Multi-depth floating light particles (parallax bokeh)
+      motes.forEach((m) => {
+        m.x = (m.x + m.vx * m.z + 1) % 1;
+        m.y = (m.y + m.vy * m.z + 1) % 1;
 
+        const px = m.x * width - ox * m.z * 1.4;
+        const py = m.y * height - oy * m.z * 1.4;
+        const twinkle = 0.45 + 0.55 * Math.sin(time * 1.8 + m.phase);
+        const radius = m.r * (0.7 + m.z * 0.9);
+        const alpha = (0.14 + m.z * 0.32) * twinkle;
+
+        const g = ctx.createRadialGradient(px, py, 0, px, py, radius * 3.4);
+        g.addColorStop(0, "rgba(255, 224, 168, " + alpha.toFixed(3) + ")");
+        g.addColorStop(0.45, "rgba(230, 170, 96, " + (alpha * 0.35).toFixed(3) + ")");
+        g.addColorStop(1, "rgba(230, 170, 96, 0)");
+
+        ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(0, 0, r, Math.PI * 0.92, Math.PI * 2.08);
-        ctx.strokeStyle =
-          k === 1 || k === 3
-            ? "rgba(232, 148, 98, 0.5)"
-            : "rgba(244, 241, 234, 0.2)";
-        ctx.lineWidth = k === 1 ? 1.8 : 1.05;
-        ctx.stroke();
-
-        // Architectural column drop lines
-        ctx.beginPath();
-        ctx.moveTo(-r, 0);
-        ctx.lineTo(-r, r * 0.7);
-        ctx.moveTo(r, 0);
-        ctx.lineTo(r, r * 0.7);
-        ctx.strokeStyle = "rgba(244, 241, 234, 0.12)";
-        ctx.lineWidth = 0.85;
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // 5. Cantilevered wireframe planes
-      const planeX = width * 0.12 - px * 0.65;
-      const planeY = height * 0.22 - py * 0.55;
-      for (let p = 0; p < 3; p++) {
-        const offset = p * 28 + Math.sin(time * 0.7 + p) * 12;
-        ctx.strokeStyle =
-          p === 1 ? "rgba(217, 122, 74, 0.42)" : "rgba(244, 241, 234, 0.16)";
-        ctx.lineWidth = p === 1 ? 1.3 : 0.9;
-        ctx.strokeRect(
-          planeX + offset,
-          planeY + offset * 0.6,
-          170 + p * 34,
-          96 + p * 20
-        );
-      }
-
-      // 6. Drifting luminous drafting nodes + connecting hairlines
-      const pts = nodes.map((n) => ({
-        x: n.bx * width + Math.sin(time * n.speed + n.phase) * n.ampX + px * 0.4,
-        y: n.by * height + Math.cos(time * n.speed * 0.9 + n.phase) * n.ampY + py * 0.4,
-        accent: n.accent
-      }));
-
-      for (let a = 0; a < pts.length; a++) {
-        for (let b = a + 1; b < pts.length; b++) {
-          const dx = pts[a].x - pts[b].x;
-          const dy = pts[a].y - pts[b].y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 170) {
-            const lineAlpha = (1 - dist / 170) * 0.18;
-            ctx.beginPath();
-            ctx.moveTo(pts[a].x, pts[a].y);
-            ctx.lineTo(pts[b].x, pts[b].y);
-            ctx.strokeStyle = "rgba(217, 122, 74, " + lineAlpha.toFixed(3) + ")";
-            ctx.lineWidth = 0.75;
-            ctx.stroke();
-          }
-        }
-        ctx.beginPath();
-        ctx.arc(pts[a].x, pts[a].y, pts[a].accent ? 2.4 : 1.5, 0, Math.PI * 2);
-        ctx.fillStyle = pts[a].accent
-          ? "rgba(232, 148, 98, 0.75)"
-          : "rgba(244, 241, 234, 0.42)";
+        ctx.arc(px, py, radius * 3.4, 0, Math.PI * 2);
         ctx.fill();
-      }
+      });
 
+      ctx.globalCompositeOperation = "source-over";
       time += 0.016;
       requestAnimationFrame(drawFrame);
     }
@@ -209,13 +177,15 @@
       nav_about: "Giới thiệu",
       nav_contact: "Liên hệ",
       hero_eyebrow: "01 / ARCHIVE STUDIO",
-      hero_title: "Thư viện tài nguyên kiến trúc",
-      hero_desc: "Model SketchUp, Plugin, Lisp CAD chọn lọc — chạm để xem chi tiết.",
-      stat_total: "TỔNG SỐ",
-      stat_visits: "TRUY CẬP",
-      stat_format: "ĐỊNH DẠNG",
-      search_placeholder: "Tìm nhanh theo tên, định dạng...",
-      tag_label: "Thẻ lọc:",
+      hero_title: "Thư viện tài nguyên<br>kiến trúc",
+      hero_desc: "Thư viện model SketchUp, Plugin, Lisp CAD & Tài nguyên kiến trúc chọn lọc, chia sẻ miễn phí",
+      stat_total: "Tổng tài nguyên:",
+      stat_visits: "Truy cập:",
+      stat_format: "Định dạng:",
+      search_placeholder: "Tìm nhanh theo tên, định dạng, từ khóa...",
+      search_btn: "Tìm kiếm",
+      tag_label: "Thẻ phổ biến:",
+      scroll_hint: "Cuộn xuống để khám phá thư viện",
       all: "Tất cả",
       showing: "Hiển thị",
       items: "mục",
@@ -246,13 +216,15 @@
       nav_about: "About",
       nav_contact: "Contact",
       hero_eyebrow: "01 / ARCHIVE STUDIO",
-      hero_title: "Architectural Resource Library",
-      hero_desc: "Curated SketchUp models, Plugins & CAD Lisp — click any item for details.",
-      stat_total: "TOTAL",
-      stat_visits: "VISITS",
-      stat_format: "FORMATS",
-      search_placeholder: "Search by name, format, version...",
-      tag_label: "Tags:",
+      hero_title: "Architectural<br>Resource Library",
+      hero_desc: "Curated SketchUp models, Plugins, CAD Lisp & architectural assets shared for free",
+      stat_total: "Total assets:",
+      stat_visits: "Visits:",
+      stat_format: "Formats:",
+      search_placeholder: "Quick search by name, format, keyword...",
+      search_btn: "Search",
+      tag_label: "Popular tags:",
+      scroll_hint: "Scroll down to explore the library",
       all: "All",
       showing: "Showing",
       items: "items",
@@ -293,7 +265,6 @@
     return map[cat] || cat;
   }
 
-  // Set brand text
   document.querySelectorAll("[data-site-name]").forEach((el) => {
     el.textContent = safeSite.name || "ARCH.SKP";
   });
@@ -477,6 +448,10 @@
     document.documentElement.lang = currentLang;
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
+      if (key === "hero_title") {
+        el.innerHTML = t("hero_title");
+        return;
+      }
       if (key === "hero_desc" && currentLang === "vi" && safeSite.tagline) {
         el.textContent = safeSite.tagline;
         return;
@@ -508,12 +483,14 @@
   let rerenderLibrary = null;
 
   if (gridEl) {
+    const searchForm = document.getElementById("searchForm");
     const searchInput = document.getElementById("searchInput");
     const searchClear = document.getElementById("searchClear");
     const categoryBar = document.getElementById("categoryBar");
     const tagBar = document.getElementById("tagBar");
     const resultCount = document.getElementById("resultCount");
     const totalModelsEl = document.getElementById("totalModels");
+    const librarySection = document.getElementById("librarySection");
     const modal = document.getElementById("quickViewModal");
     const modalClose = document.getElementById("modalClose");
 
@@ -523,6 +500,12 @@
 
     if (totalModelsEl) {
       totalModelsEl.textContent = String(safeModels.length).padStart(2, "0");
+    }
+
+    function scrollToLibrary() {
+      if (librarySection) {
+        librarySection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     }
 
     function countByCategory(cat) {
@@ -576,12 +559,11 @@
         return;
       }
 
-      const allTags = ["Tất cả", ...subTags];
       tagBar.innerHTML =
         '<span class="tag-bar-label">' +
         escapeHtml(t("tag_label")) +
         "</span>" +
-        allTags
+        subTags
           .map(
             (tag) =>
               '<button type="button" class="tag-btn' +
@@ -589,7 +571,7 @@
               '" data-tag="' +
               escapeHtml(tag) +
               '">' +
-              escapeHtml(tag === "Tất cả" ? t("all") : tag) +
+              escapeHtml(tag) +
               "</button>"
           )
           .join("");
@@ -790,6 +772,7 @@
         renderCategories();
         renderTags();
         renderModels();
+        scrollToLibrary();
       });
     }
 
@@ -797,9 +780,20 @@
       tagBar.addEventListener("click", (e) => {
         const btn = e.target.closest(".tag-btn");
         if (!btn) return;
-        activeTag = btn.getAttribute("data-tag") || "Tất cả";
+        const clickedTag = btn.getAttribute("data-tag") || "Tất cả";
+        activeTag = activeTag === clickedTag ? "Tất cả" : clickedTag;
         renderTags();
         renderModels();
+        scrollToLibrary();
+      });
+    }
+
+    if (searchForm) {
+      searchForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (searchInput) query = searchInput.value;
+        renderModels();
+        scrollToLibrary();
       });
     }
 
