@@ -7,7 +7,7 @@
       ? CATEGORIES
       : defaultCats;
 
-  // ---------- Animated Depth Light-Trails & Parallax Background ----------
+  // ---------- High-Impact Depth Light-Trails, Volumetric Beams & Bokeh ----------
   (function initDepthLightMotion() {
     const canvas = document.getElementById("archCanvas");
     const bgPhoto = document.getElementById("bgPhoto");
@@ -18,27 +18,59 @@
     let height = 0;
     let dpr = 1;
     let time = 0;
-    const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
+    const pointer = { x: 0.65, y: 0.48, tx: 0.65, ty: 0.48, active: false };
 
-    // Volumetric bokeh light particles at 3 depth layers (z: 0.25 far -> 1.0 near)
-    const motes = Array.from({ length: 48 }, (_, i) => ({
-      x: (i * 0.137 + 0.04) % 1,
-      y: (i * 0.241 + 0.07) % 1,
-      z: 0.25 + ((i * 19) % 100) / 130,
-      r: 1.2 + ((i * 7) % 10) * 0.35,
-      vx: 0.00018 + ((i % 5) * 0.00009),
-      vy: -0.00012 - ((i % 4) * 0.00007),
-      phase: i * 0.9
-    }));
+    // 96 multi-depth luminous bokeh & ember particles (far -> mid -> near)
+    const motes = Array.from({ length: 96 }, (_, i) => {
+      const z = 0.2 + ((i * 23) % 100) / 115;
+      return {
+        x: (i * 0.173 + 0.03) % 1,
+        y: (i * 0.269 + 0.05) % 1,
+        z: z,
+        r: 1.0 + ((i * 11) % 10) * 0.38,
+        vx: (i % 4 === 0 ? -1 : 1) * (0.00025 + (i % 7) * 0.00014),
+        vy: -0.00022 - (i % 6) * 0.00012,
+        phase: i * 0.85,
+        hue: i % 5 === 0 ? "cool" : "gold"
+      };
+    });
 
-    // Sweeping curved light-trail paths matching the futuristic bridges
-    const streams = [
-      { yStart: 0.96, yCtrl: 0.68, yEnd: 0.42, xStart: 0.62, xCtrl: 0.84, xEnd: 1.06, speed: 0.28, len: 0.26, w: 2.6, warm: true },
-      { yStart: 1.02, yCtrl: 0.76, yEnd: 0.52, xStart: 0.52, xCtrl: 0.78, xEnd: 1.04, speed: 0.22, len: 0.3, w: 2.0, warm: false },
-      { yStart: 0.92, yCtrl: 0.62, yEnd: 0.36, xStart: 0.72, xCtrl: 0.9, xEnd: 1.08, speed: 0.34, len: 0.22, w: 1.6, warm: true },
-      { yStart: 0.46, yCtrl: 0.34, yEnd: 0.02, xStart: 0.48, xCtrl: 0.76, xEnd: 0.92, speed: 0.16, len: 0.24, w: 1.8, warm: true },
-      { yStart: 0.88, yCtrl: 0.58, yEnd: 0.48, xStart: 0.98, xCtrl: 0.72, xEnd: 0.44, speed: 0.19, len: 0.2, w: 1.4, warm: false }
+    // 18 dynamic sweeping architectural light-trails (multi-lane, bi-directional)
+    const basePaths = [
+      { x0: 0.54, y0: 1.04, x1: 0.78, y1: 0.72, x2: 1.08, y2: 0.42 },
+      { x0: 0.60, y0: 1.05, x1: 0.84, y1: 0.68, x2: 1.08, y2: 0.36 },
+      { x0: 0.48, y0: 1.02, x1: 0.74, y1: 0.78, x2: 1.06, y2: 0.54 },
+      { x0: 0.66, y0: 1.03, x1: 0.88, y1: 0.64, x2: 1.08, y2: 0.30 },
+      { x0: 1.06, y0: 0.48, x1: 0.78, y1: 0.68, x2: 0.46, y2: 1.04 },
+      { x0: 1.06, y0: 0.58, x1: 0.74, y1: 0.74, x2: 0.42, y2: 1.02 },
+      { x0: 0.44, y0: 0.48, x1: 0.76, y1: 0.34, x2: 0.94, y2: -0.04 },
+      { x0: 0.48, y0: 0.44, x1: 0.80, y1: 0.28, x2: 0.98, y2: -0.04 },
+      { x0: 0.96, y0: 0.02, x1: 0.78, y1: 0.32, x2: 0.42, y2: 0.52 },
+      { x0: 1.06, y0: 0.64, x1: 0.70, y1: 0.56, x2: 0.36, y2: 0.66 },
+      { x0: 0.36, y0: 0.62, x1: 0.72, y1: 0.52, x2: 1.06, y2: 0.58 },
+      { x0: 0.58, y0: 1.06, x1: 0.82, y1: 0.75, x2: 1.06, y2: 0.48 },
+      { x0: 0.70, y0: 1.04, x1: 0.92, y1: 0.70, x2: 1.08, y2: 0.40 },
+      { x0: 1.08, y0: 0.38, x1: 0.86, y1: 0.62, x2: 0.56, y2: 1.04 },
+      { x0: 0.40, y0: 0.52, x1: 0.70, y1: 0.40, x2: 1.04, y2: 0.22 },
+      { x0: 0.52, y0: 1.04, x1: 0.76, y1: 0.80, x2: 1.04, y2: 0.62 },
+      { x0: 0.88, y0: -0.02, x1: 0.74, y1: 0.36, x2: 0.54, y2: 0.56 },
+      { x0: 0.62, y0: 1.04, x1: 0.85, y1: 0.66, x2: 1.06, y2: 0.34 }
     ];
+
+    const streams = basePaths.map((p, i) => ({
+      x0: p.x0,
+      y0: p.y0,
+      x1: p.x1,
+      y1: p.y1,
+      x2: p.x2,
+      y2: p.y2,
+      speed: 0.32 + (i % 5) * 0.14,
+      offset: (i * 0.19) % 1.4,
+      len: 0.22 + (i % 4) * 0.07,
+      width: 1.6 + (i % 3) * 1.0,
+      warm: i % 4 !== 1,
+      flare: i % 2 === 0
+    }));
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -56,6 +88,7 @@
         if (!width || !height) return;
         pointer.tx = e.clientX / width;
         pointer.ty = e.clientY / height;
+        pointer.active = true;
       },
       { passive: true }
     );
@@ -65,102 +98,182 @@
       return inv * inv * p0 + 2 * inv * tVal * p1 + tVal * tVal * p2;
     }
 
+    function drawStarFlare(x, y, size, alpha) {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, size * 2.8);
+      g.addColorStop(0, "rgba(255, 248, 228, " + alpha.toFixed(3) + ")");
+      g.addColorStop(0.28, "rgba(255, 200, 118, " + (alpha * 0.6).toFixed(3) + ")");
+      g.addColorStop(1, "rgba(255, 180, 90, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, size * 2.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Horizontal anamorphic lens streak
+      ctx.strokeStyle = "rgba(255, 232, 185, " + (alpha * 0.55).toFixed(3) + ")";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(x - size * 3.8, y);
+      ctx.lineTo(x + size * 3.8, y);
+      ctx.stroke();
+    }
+
     function drawFrame() {
-      pointer.x += (pointer.tx - pointer.x) * 0.04;
-      pointer.y += (pointer.ty - pointer.y) * 0.04;
+      pointer.x += (pointer.tx - pointer.x) * 0.055;
+      pointer.y += (pointer.ty - pointer.y) * 0.055;
 
-      const ox = (pointer.x - 0.5) * 28;
-      const oy = (pointer.y - 0.5) * 18;
+      const ox = (pointer.x - 0.5) * 38;
+      const oy = (pointer.y - 0.5) * 24;
 
-      // Subtle 3D camera parallax drift on the architectural photo
+      // Dynamic 3D camera parallax + breathing drift on the architectural photo
       if (bgPhoto) {
-        const driftX = Math.sin(time * 0.18) * 10 - ox * 0.65;
-        const driftY = Math.cos(time * 0.14) * 7 - oy * 0.55;
+        const driftX = Math.sin(time * 0.28) * 14 - ox * 0.85;
+        const driftY = Math.cos(time * 0.22) * 9 - oy * 0.7;
+        const zoom = 1.07 + Math.sin(time * 0.18) * 0.015;
         bgPhoto.style.transform =
-          "translate3d(" + driftX.toFixed(1) + "px, " + driftY.toFixed(1) + "px, 0) scale(1.07)";
+          "translate3d(" + driftX.toFixed(1) + "px, " + driftY.toFixed(1) + "px, 0) scale(" + zoom.toFixed(4) + ")";
       }
 
       ctx.clearRect(0, 0, width, height);
       ctx.globalCompositeOperation = "lighter";
 
-      // 1. Soft atmospheric volumetric light bloom pulsing on the right
-      const pulse = 0.85 + Math.sin(time * 0.9) * 0.15;
-      const bloomX = width * 0.78 - ox * 0.5;
-      const bloomY = height * 0.58 - oy * 0.5;
+      // 1. Sweeping Volumetric Light Shafts (God Rays) across skyline
+      for (let r = 0; r < 3; r++) {
+        const sweep = Math.sin(time * (0.26 + r * 0.09) + r * 2.1);
+        const rayX = width * (0.48 + r * 0.2) + sweep * width * 0.14 - ox * 0.5;
+        const rayW = width * (0.12 + r * 0.04);
+        const rayAlpha = 0.055 + (Math.sin(time * 0.7 + r * 1.7) * 0.5 + 0.5) * 0.05;
+
+        ctx.save();
+        ctx.translate(rayX, -height * 0.1);
+        ctx.rotate(-0.34 + sweep * 0.08);
+        const rayGrad = ctx.createLinearGradient(0, 0, 0, height * 1.35);
+        rayGrad.addColorStop(0, "rgba(255, 214, 145, " + rayAlpha.toFixed(3) + ")");
+        rayGrad.addColorStop(0.55, "rgba(232, 166, 86, " + (rayAlpha * 0.45).toFixed(3) + ")");
+        rayGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = rayGrad;
+        ctx.fillRect(-rayW * 0.5, 0, rayW, height * 1.35);
+        ctx.restore();
+      }
+
+      // 2. Pulsing Atmospheric Golden Bloom & Cursor Light Aura
+      const pulse = 0.8 + Math.sin(time * 1.4) * 0.2;
+      const bloomX = width * 0.78 - ox * 0.6;
+      const bloomY = height * 0.62 - oy * 0.6;
       const bloom = ctx.createRadialGradient(
         bloomX,
         bloomY,
         10,
         bloomX,
         bloomY,
-        Math.max(width, height) * 0.45
+        Math.max(width, height) * 0.5
       );
-      bloom.addColorStop(0, "rgba(244, 200, 130, " + (0.14 * pulse).toFixed(3) + ")");
-      bloom.addColorStop(0.5, "rgba(220, 145, 78, " + (0.05 * pulse).toFixed(3) + ")");
+      bloom.addColorStop(0, "rgba(255, 198, 114, " + (0.24 * pulse).toFixed(3) + ")");
+      bloom.addColorStop(0.45, "rgba(225, 138, 62, " + (0.09 * pulse).toFixed(3) + ")");
       bloom.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = bloom;
       ctx.fillRect(0, 0, width, height);
 
-      // 2. Flowing golden light-trails along sweeping curves
-      streams.forEach((s, idx) => {
-        const head = (time * s.speed + idx * 0.23) % 1.35;
-        const tail = Math.max(0, head - s.len);
-        const clampedHead = Math.min(1, head);
-        if (clampedHead <= tail) return;
+      if (pointer.active) {
+        const cx = pointer.x * width;
+        const cy = pointer.y * height;
+        const cursorGlow = ctx.createRadialGradient(cx, cy, 4, cx, cy, 240);
+        cursorGlow.addColorStop(0, "rgba(255, 214, 148, 0.16)");
+        cursorGlow.addColorStop(0.5, "rgba(230, 165, 86, 0.05)");
+        cursorGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = cursorGlow;
+        ctx.fillRect(cx - 240, cy - 240, 480, 480);
+      }
 
-        const x0 = s.xStart * width - ox * 0.8;
-        const y0 = s.yStart * height - oy * 0.8;
-        const x1 = s.xCtrl * width - ox * 1.1;
-        const y1 = s.yCtrl * height - oy * 1.1;
-        const x2 = s.xEnd * width - ox * 0.6;
-        const y2 = s.yEnd * height - oy * 0.6;
+      // 3. High-Speed Double-Layer Glowing Light-Trails + Headlight Flares
+      streams.forEach((s) => {
+        const cycle = (time * s.speed + s.offset) % 1.45;
+        const tail = Math.max(0, cycle - s.len);
+        const head = Math.min(1, cycle);
+        if (head <= tail + 0.005) return;
 
-        const steps = 22;
+        const x0 = s.x0 * width - ox * 0.9;
+        const y0 = s.y0 * height - oy * 0.9;
+        const x1 = s.x1 * width - ox * 1.25;
+        const y1 = s.y1 * height - oy * 1.25;
+        const x2 = s.x2 * width - ox * 0.7;
+        const y2 = s.y2 * height - oy * 0.7;
+
+        const steps = 20;
         for (let k = 0; k < steps; k++) {
-          const tA = tail + ((clampedHead - tail) * k) / steps;
-          const tB = tail + ((clampedHead - tail) * (k + 1)) / steps;
+          const tA = tail + ((head - tail) * k) / steps;
+          const tB = tail + ((head - tail) * (k + 1)) / steps;
           const ax = quadPoint(x0, x1, x2, tA);
           const ay = quadPoint(y0, y1, y2, tA);
           const bx = quadPoint(x0, x1, x2, tB);
           const by = quadPoint(y0, y1, y2, tB);
 
-          const fade = Math.sin((k / steps) * Math.PI);
+          const ratio = (k + 1) / steps;
+          const intensity = Math.pow(ratio, 1.35) * Math.sin(Math.min(1, head) * Math.PI);
+
+          // Outer warm amber aura
           ctx.beginPath();
           ctx.moveTo(ax, ay);
           ctx.lineTo(bx, by);
           ctx.strokeStyle = s.warm
-            ? "rgba(255, 214, 148, " + (fade * 0.55).toFixed(3) + ")"
-            : "rgba(255, 240, 215, " + (fade * 0.35).toFixed(3) + ")";
-          ctx.lineWidth = s.w * (0.5 + fade * 0.9);
+            ? "rgba(255, 178, 86, " + (intensity * 0.42).toFixed(3) + ")"
+            : "rgba(210, 230, 255, " + (intensity * 0.28).toFixed(3) + ")";
+          ctx.lineWidth = s.width * 3.4 * (0.4 + ratio * 0.8);
+          ctx.lineCap = "round";
+          ctx.stroke();
+
+          // Inner razor-bright core
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.strokeStyle = s.warm
+            ? "rgba(255, 245, 220, " + (intensity * 0.92).toFixed(3) + ")"
+            : "rgba(245, 250, 255, " + (intensity * 0.78).toFixed(3) + ")";
+          ctx.lineWidth = s.width * (0.4 + ratio * 0.75);
           ctx.lineCap = "round";
           ctx.stroke();
         }
+
+        // Bright leading star flare at the head of fast trails
+        if (s.flare && cycle < 1.02) {
+          const hx = quadPoint(x0, x1, x2, head);
+          const hy = quadPoint(y0, y1, y2, head);
+          const headAlpha = Math.sin(head * Math.PI) * 0.85;
+          if (headAlpha > 0.05) {
+            drawStarFlare(hx, hy, 5 + s.width * 1.4, headAlpha);
+          }
+        }
       });
 
-      // 3. Multi-depth floating light particles (parallax bokeh)
+      // 4. Multi-Depth Floating Luminous Bokeh & Golden Sparks
       motes.forEach((m) => {
-        m.x = (m.x + m.vx * m.z + 1) % 1;
-        m.y = (m.y + m.vy * m.z + 1) % 1;
+        m.x = (m.x + m.vx * (0.6 + m.z) + 1) % 1;
+        m.y = (m.y + m.vy * (0.6 + m.z) + 1) % 1;
 
-        const px = m.x * width - ox * m.z * 1.4;
-        const py = m.y * height - oy * m.z * 1.4;
-        const twinkle = 0.45 + 0.55 * Math.sin(time * 1.8 + m.phase);
-        const radius = m.r * (0.7 + m.z * 0.9);
-        const alpha = (0.14 + m.z * 0.32) * twinkle;
+        const px = m.x * width - ox * m.z * 1.85;
+        const py = m.y * height - oy * m.z * 1.85;
+        const twinkle = 0.35 + 0.65 * (Math.sin(time * 2.6 + m.phase) * 0.5 + 0.5);
+        const radius = m.r * (0.75 + m.z * 1.25);
+        const alpha = (0.18 + m.z * 0.5) * twinkle;
 
-        const g = ctx.createRadialGradient(px, py, 0, px, py, radius * 3.4);
-        g.addColorStop(0, "rgba(255, 224, 168, " + alpha.toFixed(3) + ")");
-        g.addColorStop(0.45, "rgba(230, 170, 96, " + (alpha * 0.35).toFixed(3) + ")");
-        g.addColorStop(1, "rgba(230, 170, 96, 0)");
+        const g = ctx.createRadialGradient(px, py, 0, px, py, radius * 3.8);
+        if (m.hue === "cool") {
+          g.addColorStop(0, "rgba(235, 244, 255, " + alpha.toFixed(3) + ")");
+          g.addColorStop(0.4, "rgba(170, 200, 245, " + (alpha * 0.32).toFixed(3) + ")");
+          g.addColorStop(1, "rgba(170, 200, 245, 0)");
+        } else {
+          g.addColorStop(0, "rgba(255, 238, 196, " + alpha.toFixed(3) + ")");
+          g.addColorStop(0.4, "rgba(240, 172, 86, " + (alpha * 0.42).toFixed(3) + ")");
+          g.addColorStop(1, "rgba(240, 172, 86, 0)");
+        }
 
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(px, py, radius * 3.4, 0, Math.PI * 2);
+        ctx.arc(px, py, radius * 3.8, 0, Math.PI * 2);
         ctx.fill();
       });
 
       ctx.globalCompositeOperation = "source-over";
-      time += 0.016;
+      time += 0.018;
       requestAnimationFrame(drawFrame);
     }
 

@@ -89,8 +89,8 @@ button, input {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(96deg, rgba(9, 11, 15, 0.88) 0%, rgba(10, 12, 17, 0.62) 42%, rgba(10, 12, 17, 0.2) 76%, rgba(10, 12, 17, 0.36) 100%),
-    linear-gradient(180deg, rgba(9, 11, 15, 0.32) 0%, rgba(9, 11, 15, 0.05) 30%, rgba(9, 11, 15, 0.52) 100%);
+    linear-gradient(96deg, rgba(9, 11, 15, 0.84) 0%, rgba(10, 12, 17, 0.5) 40%, rgba(10, 12, 17, 0.1) 74%, rgba(10, 12, 17, 0.22) 100%),
+    linear-gradient(180deg, rgba(9, 11, 15, 0.24) 0%, rgba(9, 11, 15, 0.02) 32%, rgba(9, 11, 15, 0.42) 100%);
 }
 
 .arch-canvas {
