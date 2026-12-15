@@ -7,12 +7,243 @@
       ? CATEGORIES
       : defaultCats;
 
-  // Set brand & footer text
+  // ---------- Animated Architectural Art Canvas ----------
+  (function initArchCanvas() {
+    const canvas = document.getElementById("archCanvas");
+    if (!canvas || !canvas.getContext) return;
+    const ctx = canvas.getContext("2d");
+    const reduceMotion =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let time = 0;
+    const pointer = { x: 0.5, y: 0.45, tx: 0.5, ty: 0.45 };
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener("resize", resize);
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        if (!width || !height) return;
+        pointer.tx = e.clientX / width;
+        pointer.ty = e.clientY / height;
+      },
+      { passive: true }
+    );
+
+    function drawFrame() {
+      pointer.x += (pointer.tx - pointer.x) * 0.04;
+      pointer.y += (pointer.ty - pointer.y) * 0.04;
+
+      const px = (pointer.x - 0.5) * 44;
+      const py = (pointer.y - 0.5) * 32;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // Subtle radial architectural glow
+      const glow = ctx.createRadialGradient(
+        width * 0.72 + px * 0.8,
+        height * 0.28 + py * 0.8,
+        10,
+        width * 0.72 + px * 0.8,
+        height * 0.28 + py * 0.8,
+        Math.max(width, height) * 0.65
+      );
+      glow.addColorStop(0, "rgba(200, 109, 68, 0.14)");
+      glow.addColorStop(0.45, "rgba(200, 109, 68, 0.04)");
+      glow.addColorStop(1, "rgba(13, 13, 12, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+
+      // 1. Parametric flowing architectural ribbons
+      const ribbonCount = 14;
+      for (let i = 0; i < ribbonCount; i++) {
+        const ratio = i / (ribbonCount - 1);
+        const yBase = height * (0.22 + ratio * 0.58);
+        const amp = 36 + ratio * 38;
+        const phase = time * 0.55 + i * 0.34;
+
+        ctx.beginPath();
+        for (let x = -40; x <= width + 40; x += 36) {
+          const nx = x / Math.max(width, 1);
+          const wave =
+            Math.sin(nx * 4.2 + phase) * amp +
+            Math.cos(nx * 2.1 - phase * 0.6) * (amp * 0.45);
+          const y = yBase + wave + py * (0.3 + ratio * 0.7);
+          if (x === -40) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        const alpha = 0.045 + Math.sin(ratio * Math.PI) * 0.095;
+        ctx.strokeStyle =
+          i % 3 === 0
+            ? "rgba(200, 109, 68, " + alpha.toFixed(3) + ")"
+            : "rgba(244, 241, 234, " + (alpha * 0.55).toFixed(3) + ")";
+        ctx.lineWidth = i % 3 === 0 ? 1.1 : 0.7;
+        ctx.stroke();
+      }
+
+      // 2. Sculptural modernist arches & golden-ratio arcs
+      const archCenterX = width * 0.76 + px * 1.1;
+      const archCenterY = height * 0.54 + py * 0.9;
+      for (let k = 0; k < 5; k++) {
+        const r = Math.min(width, height) * (0.16 + k * 0.075);
+        const tilt = Math.sin(time * 0.35 + k * 0.5) * 0.14;
+        ctx.save();
+        ctx.translate(archCenterX, archCenterY);
+        ctx.rotate(tilt);
+        ctx.beginPath();
+        ctx.arc(0, 0, r, Math.PI * 0.95, Math.PI * 2.05);
+        ctx.strokeStyle =
+          k === 1 || k === 3
+            ? "rgba(200, 109, 68, 0.24)"
+            : "rgba(244, 241, 234, 0.09)";
+        ctx.lineWidth = k === 1 ? 1.3 : 0.8;
+        ctx.stroke();
+
+        // Vertical architectural columns / drop lines
+        ctx.beginPath();
+        ctx.moveTo(-r, 0);
+        ctx.lineTo(-r, r * 0.65);
+        ctx.moveTo(r, 0);
+        ctx.lineTo(r, r * 0.65);
+        ctx.strokeStyle = "rgba(244, 241, 234, 0.05)";
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3. Cantilevered perspective planes & subtle drafting nodes
+      const planeX = width * 0.16 - px * 0.6;
+      const planeY = height * 0.26 - py * 0.5;
+      for (let p = 0; p < 3; p++) {
+        const offset = p * 26 + Math.sin(time * 0.45 + p) * 8;
+        ctx.strokeStyle =
+          p === 1 ? "rgba(200, 109, 68, 0.18)" : "rgba(244, 241, 234, 0.06)";
+        ctx.lineWidth = 0.8;
+        ctx.strokeRect(
+          planeX + offset,
+          planeY + offset * 0.6,
+          160 + p * 30,
+          90 + p * 18
+        );
+      }
+
+      if (!reduceMotion) {
+        time += 0.012;
+        requestAnimationFrame(drawFrame);
+      }
+    }
+
+    resize();
+    drawFrame();
+  })();
+
+  // ---------- Bilingual (VI / EN) Dictionary & State ----------
+  const I18N = {
+    vi: {
+      nav_library: "Thư viện",
+      nav_guide: "Hướng dẫn",
+      nav_faq: "Hỏi đáp",
+      nav_about: "Giới thiệu",
+      nav_contact: "Liên hệ",
+      hero_eyebrow: "01 / ARCHIVE STUDIO",
+      hero_title: "Thư viện tài nguyên kiến trúc",
+      hero_desc: "Model SketchUp, Plugin, Lisp CAD chọn lọc — chạm để xem chi tiết.",
+      stat_total: "TỔNG SỐ",
+      stat_visits: "TRUY CẬP",
+      stat_format: "ĐỊNH DẠNG",
+      search_placeholder: "Tìm nhanh theo tên, định dạng...",
+      tag_label: "Thẻ lọc:",
+      all: "Tất cả",
+      showing: "Hiển thị",
+      items: "mục",
+      empty_msg: "Chưa có tài nguyên nào phù hợp với từ khóa hoặc chuyên mục này.",
+      reset_btn: "Xem tất cả thư viện",
+      click_detail: "Chi tiết",
+      dl_unit: "lượt tải",
+      dl_from_drive: "Tải file ({fmt}) từ Google Drive",
+      no_link: "Chưa có link tải",
+      footer_note: "Chia sẻ tài nguyên Kiến trúc & SketchUp miễn phí.",
+      copied: "Đã sao chép ",
+      copy_fail: "Không thể tự sao chép",
+      menu_open: "MENU",
+      menu_close: "ĐÓNG",
+      cat_map: {
+        "Tất cả": "Tất cả",
+        "Kiến trúc": "Kiến trúc",
+        "Nội thất": "Nội thất",
+        "Plugin SketchUp": "Plugin SketchUp",
+        "Lisp CAD": "Lisp CAD",
+        "Other": "Khác"
+      }
+    },
+    en: {
+      nav_library: "Library",
+      nav_guide: "Guides",
+      nav_faq: "FAQ",
+      nav_about: "About",
+      nav_contact: "Contact",
+      hero_eyebrow: "01 / ARCHIVE STUDIO",
+      hero_title: "Architectural Resource Library",
+      hero_desc: "Curated SketchUp models, Plugins & CAD Lisp — click any item for details.",
+      stat_total: "TOTAL",
+      stat_visits: "VISITS",
+      stat_format: "FORMATS",
+      search_placeholder: "Search by name, format, version...",
+      tag_label: "Tags:",
+      all: "All",
+      showing: "Showing",
+      items: "items",
+      empty_msg: "No resources match this category or keyword.",
+      reset_btn: "View all resources",
+      click_detail: "Details",
+      dl_unit: "downloads",
+      dl_from_drive: "Download ({fmt}) via Google Drive",
+      no_link: "Link unavailable",
+      footer_note: "Free curated Architecture & SketchUp resources.",
+      copied: "Copied ",
+      copy_fail: "Cannot copy automatically",
+      menu_open: "MENU",
+      menu_close: "CLOSE",
+      cat_map: {
+        "Tất cả": "All",
+        "Kiến trúc": "Architecture",
+        "Nội thất": "Interior",
+        "Plugin SketchUp": "SketchUp Plugins",
+        "Lisp CAD": "CAD Lisp",
+        "Other": "Other"
+      }
+    }
+  };
+
+  let currentLang = "vi";
+  try {
+    const savedLang = localStorage.getItem("arch_skp_lang");
+    if (savedLang === "en" || savedLang === "vi") currentLang = savedLang;
+  } catch (_) {}
+
+  function t(key) {
+    return (I18N[currentLang] && I18N[currentLang][key]) || I18N.vi[key] || key;
+  }
+
+  function translateCategory(cat) {
+    const map = (I18N[currentLang] && I18N[currentLang].cat_map) || {};
+    return map[cat] || cat;
+  }
+
+  // Set brand text
   document.querySelectorAll("[data-site-name]").forEach((el) => {
     el.textContent = safeSite.name || "ARCH.SKP";
-  });
-  document.querySelectorAll("[data-site-tagline]").forEach((el) => {
-    if (safeSite.tagline) el.textContent = safeSite.tagline;
   });
 
   // Mobile nav toggle
@@ -22,7 +253,7 @@
     menuBtn.addEventListener("click", () => {
       const isOpen = navLinks.classList.toggle("open");
       menuBtn.setAttribute("aria-expanded", String(isOpen));
-      menuBtn.textContent = isOpen ? "ĐÓNG" : "MENU";
+      menuBtn.textContent = isOpen ? t("menu_close") : t("menu_open");
     });
   }
 
@@ -47,7 +278,10 @@
   }
 
   function formatDlText(val) {
-    return typeof val === "number" ? val.toLocaleString("vi-VN") + " lượt tải" : "— lượt tải";
+    const locale = currentLang === "en" ? "en-US" : "vi-VN";
+    return typeof val === "number"
+      ? val.toLocaleString(locale) + " " + t("dl_unit")
+      : "— " + t("dl_unit");
   }
 
   function updateDlElements(key) {
@@ -55,6 +289,10 @@
     document.querySelectorAll('[data-dl-key="' + key + '"]').forEach((el) => {
       el.textContent = text;
     });
+  }
+
+  function refreshAllDlElements() {
+    Object.keys(dlCache).forEach(updateDlElements);
   }
 
   function fetchCounter(action, key, opts) {
@@ -109,6 +347,7 @@
       })
       .catch(() => {});
   })();
+
   function showToast(msg) {
     const toast = document.getElementById("toast");
     if (!toast) return;
@@ -121,7 +360,7 @@
   function copyText(text, label) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(
-        () => showToast("Đã sao chép " + label),
+        () => showToast(t("copied") + label),
         () => fallbackCopy(text, label)
       );
     } else {
@@ -138,9 +377,9 @@
     ta.select();
     try {
       document.execCommand("copy");
-      showToast("Đã sao chép " + label);
+      showToast(t("copied") + label);
     } catch (e) {
-      showToast("Không thể tự sao chép");
+      showToast(t("copy_fail"));
     }
     document.body.removeChild(ta);
   }
@@ -149,10 +388,9 @@
     if (model.category && safeCategories.includes(model.category)) {
       return model.category;
     }
-    // Fallback matching from tags if legacy items omit `category`
     if (Array.isArray(model.tags)) {
       for (const cat of safeCategories) {
-        if (model.tags.some((t) => String(t).toLowerCase() === cat.toLowerCase())) {
+        if (model.tags.some((tItem) => String(tItem).toLowerCase() === cat.toLowerCase())) {
           return cat;
         }
       }
@@ -171,49 +409,6 @@
     return ".skp";
   }
 
-  function placeholderSvg(category) {
-    let icon =
-      '<polygon points="24,6 40,15 40,33 24,42 8,33 8,15" />' +
-      '<line x1="24" y1="24" x2="24" y2="42" />' +
-      '<line x1="24" y1="24" x2="40" y2="15" />' +
-      '<line x1="24" y1="24" x2="8" y2="15" />';
-    let label = "SKP MODEL";
-
-    if (category === "Plugin SketchUp") {
-      icon =
-        '<rect x="9" y="9" width="13" height="13" />' +
-        '<rect x="26" y="9" width="13" height="13" />' +
-        '<rect x="9" y="26" width="13" height="13" />' +
-        '<line x1="32.5" y1="26" x2="32.5" y2="39" />' +
-        '<line x1="26" y1="32.5" x2="39" y2="32.5" />';
-      label = "PLUGIN .RBZ";
-    } else if (category === "Lisp CAD") {
-      icon =
-        '<rect x="8" y="10" width="32" height="28" />' +
-        '<line x1="14" y1="20" x2="22" y2="24" />' +
-        '<line x1="14" y1="28" x2="22" y2="24" />' +
-        '<line x1="25" y1="28" x2="34" y2="28" />';
-      label = "LISP CAD";
-    } else if (category === "Other") {
-      icon =
-        '<rect x="9" y="12" width="30" height="24" />' +
-        '<line x1="9" y1="20" x2="39" y2="20" />' +
-        '<line x1="20" y1="20" x2="20" y2="36" />';
-      label = "TÀI NGUYÊN";
-    }
-
-    return (
-      '<div class="thumb-placeholder">' +
-      '<svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.25">' +
-      icon +
-      "</svg>" +
-      "<span>" +
-      label +
-      "</span>" +
-      "</div>"
-    );
-  }
-
   function hasValidLink(link) {
     return typeof link === "string" && link.trim().toLowerCase().startsWith("https://");
   }
@@ -226,8 +421,40 @@
       .replace(/"/g, "&quot;");
   }
 
+  function applyStaticI18n() {
+    document.documentElement.lang = currentLang;
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (key === "hero_desc" && currentLang === "vi" && safeSite.tagline) {
+        el.textContent = safeSite.tagline;
+        return;
+      }
+      if (I18N[currentLang] && I18N[currentLang][key]) {
+        el.textContent = I18N[currentLang][key];
+      }
+    });
+
+    const searchInput = document.getElementById("searchInput");
+    if (searchInput) {
+      searchInput.placeholder = t("search_placeholder");
+    }
+
+    const langToggle = document.getElementById("langToggle");
+    if (langToggle) {
+      langToggle.querySelectorAll("[data-lang]").forEach((span) => {
+        span.classList.toggle("active", span.getAttribute("data-lang") === currentLang);
+      });
+    }
+
+    if (menuBtn && navLinks) {
+      menuBtn.textContent = navLinks.classList.contains("open") ? t("menu_close") : t("menu_open");
+    }
+  }
+
   // ---------- Library Page Logic ----------
   const gridEl = document.getElementById("modelGrid");
+  let rerenderLibrary = null;
+
   if (gridEl) {
     const searchInput = document.getElementById("searchInput");
     const searchClear = document.getElementById("searchClear");
@@ -264,7 +491,7 @@
             escapeHtml(cat) +
             '">' +
             "<span>" +
-            escapeHtml(cat) +
+            escapeHtml(translateCategory(cat)) +
             "</span>" +
             '<span class="cat-count">' +
             cnt +
@@ -285,8 +512,8 @@
       const tagsSet = new Set();
       scopedModels.forEach((m) => {
         if (Array.isArray(m.tags)) {
-          m.tags.forEach((t) => {
-            if (t && String(t).trim()) tagsSet.add(String(t).trim());
+          m.tags.forEach((tg) => {
+            if (tg && String(tg).trim()) tagsSet.add(String(tg).trim());
           });
         }
       });
@@ -299,7 +526,9 @@
 
       const allTags = ["Tất cả", ...subTags];
       tagBar.innerHTML =
-        '<span class="tag-bar-label">Thẻ lọc:</span>' +
+        '<span class="tag-bar-label">' +
+        escapeHtml(t("tag_label")) +
+        "</span>" +
         allTags
           .map(
             (tag) =>
@@ -308,7 +537,7 @@
               '" data-tag="' +
               escapeHtml(tag) +
               '">' +
-              escapeHtml(tag) +
+              escapeHtml(tag === "Tất cả" ? t("all") : tag) +
               "</button>"
           )
           .join("");
@@ -316,7 +545,6 @@
 
     function openModal(model, indexNum) {
       if (!modal) return;
-      const mediaEl = document.getElementById("modalMedia");
       const specsEl = document.getElementById("modalSpecs");
       const titleEl = document.getElementById("modalTitle");
       const descEl = document.getElementById("modalDesc");
@@ -325,27 +553,16 @@
 
       const cat = resolveCategory(model);
       const fmt = resolveFormat(model);
-
-      if (model.image && model.image.trim()) {
-        mediaEl.innerHTML =
-          '<img src="' + escapeHtml(model.image) + '" alt="' + escapeHtml(model.name) + '">';
-        const img = mediaEl.querySelector("img");
-        img.addEventListener("error", () => {
-          mediaEl.innerHTML = placeholderSvg(cat);
-        });
-      } else {
-        mediaEl.innerHTML = placeholderSvg(cat);
-      }
-
       const dlKey = slugKey(model.name);
+
       specsEl.innerHTML =
         escapeHtml(
           "NO. " +
             String(indexNum).padStart(2, "0") +
             " · " +
-            cat.toUpperCase() +
+            translateCategory(cat).toUpperCase() +
             " · " +
-            (model.version || "Chuẩn") +
+            (model.version || "Standard") +
             (model.size ? " · " + model.size : "")
         ) +
         ' · <span data-dl-key="' +
@@ -353,30 +570,34 @@
         '">' +
         escapeHtml(formatDlText(dlCache[dlKey])) +
         "</span>";
+
       ensureDownloadCount(dlKey);
-      titleEl.textContent = model.name || "Tài nguyên";
+      titleEl.textContent = model.name || "Resource";
       descEl.textContent = model.desc || "";
       tagsEl.innerHTML = (model.tags || [])
-        .map((t) => '<span class="card-tag">' + escapeHtml(t) + "</span>")
+        .map((tg) => '<span class="card-tag">' + escapeHtml(tg) + "</span>")
         .join("");
 
       if (hasValidLink(model.link)) {
+        const dlLabel = t("dl_from_drive").replace("{fmt}", fmt);
         actionEl.innerHTML =
           '<a class="btn-download" data-dl-track="' +
           escapeHtml(dlKey) +
           '" href="' +
           escapeHtml(model.link.trim()) +
           '" target="_blank" rel="noopener noreferrer">' +
-          "<span>Tải file (" +
-          escapeHtml(fmt) +
-          ") từ Google Drive</span><span>↗</span></a>";
+          "<span>" +
+          escapeHtml(dlLabel) +
+          "</span><span>↗</span></a>";
         const modalBtn = actionEl.querySelector("[data-dl-track]");
         if (modalBtn) {
           modalBtn.addEventListener("click", () => trackDownload(dlKey));
         }
       } else {
         actionEl.innerHTML =
-          '<span class="btn-download disabled"><span>Chưa có link tải</span><span>—</span></span>';
+          '<span class="btn-download disabled"><span>' +
+          escapeHtml(t("no_link")) +
+          "</span><span>—</span></span>";
       }
 
       modal.classList.add("open");
@@ -418,7 +639,7 @@
             cat,
             model.version,
             model.format,
-            ...(Array.isArray(model.tags) ? model.tags : []),
+            ...(Array.isArray(model.tags) ? model.tags : [])
           ]
             .join(" ")
             .toLowerCase();
@@ -427,14 +648,18 @@
 
       if (resultCount) {
         resultCount.textContent =
-          "Hiển thị " + filtered.length + " / " + safeModels.length + " mục";
+          t("showing") + " " + filtered.length + " / " + safeModels.length + " " + t("items");
       }
 
       if (!filtered.length) {
         gridEl.innerHTML =
           '<div class="empty-state">' +
-          "<p>Chưa có tài nguyên nào phù hợp với chuyên mục hoặc từ khóa này.</p>" +
-          '<button type="button" class="btn-secondary" id="resetFiltersBtn">Xem tất cả thư viện</button>' +
+          "<p>" +
+          escapeHtml(t("empty_msg")) +
+          "</p>" +
+          '<button type="button" class="btn-secondary" id="resetFiltersBtn">' +
+          escapeHtml(t("reset_btn")) +
+          "</button>" +
           "</div>";
         const resetBtn = document.getElementById("resetFiltersBtn");
         if (resetBtn) {
@@ -455,105 +680,51 @@
       gridEl.innerHTML = filtered
         .map(({ model, index }) => {
           const idx = String(index).padStart(2, "0");
-          const cat = resolveCategory(model);
           const fmt = resolveFormat(model);
-          const valid = hasValidLink(model.link);
-          const thumbContent =
-            model.image && model.image.trim()
-              ? '<img src="' +
-                escapeHtml(model.image.trim()) +
-                '" alt="' +
-                escapeHtml(model.name) +
-                '" loading="lazy">'
-              : placeholderSvg(cat);
-
-          const tagsHtml = (model.tags || [])
-            .map((t) => '<span class="card-tag">' + escapeHtml(t) + "</span>")
-            .join("");
-
           const dlKey = slugKey(model.name);
           ensureDownloadCount(dlKey);
 
-          const btnHtml = valid
-            ? '<a class="btn-download" data-dl-track="' +
-              escapeHtml(dlKey) +
-              '" href="' +
-              escapeHtml(model.link.trim()) +
-              '" target="_blank" rel="noopener noreferrer">' +
-              "<span>Tải file (" +
-              escapeHtml(fmt) +
-              ")</span><span>↗</span></a>"
-            : '<span class="btn-download disabled"><span>Chưa có link tải</span><span>—</span></span>';
-
           return (
-            '<article class="model-card" data-idx="' +
+            '<article class="model-card" tabindex="0" role="button" data-open-modal="' +
             (index - 1) +
             '">' +
-            '<div class="card-thumb" data-open-modal="' +
-            (index - 1) +
-            '">' +
-            thumbContent +
+            '<div class="card-minimal-top">' +
             '<span class="card-index">' +
             idx +
             "</span>" +
-            '<span class="card-cat-badge">' +
-            escapeHtml(cat) +
-            "</span>" +
-            '<span class="card-zoom-hint">Xem nhanh</span>' +
-            "</div>" +
-            '<div class="card-body">' +
-            '<div class="card-specs">' +
-            "<span>" +
-            escapeHtml(model.version || "SketchUp") +
-            "</span>" +
-            (model.size ? '<span class="dot"></span><span>' + escapeHtml(model.size) + "</span>" : "") +
-            '<span class="dot"></span><span data-dl-key="' +
-            escapeHtml(dlKey) +
-            '">' +
-            escapeHtml(formatDlText(dlCache[dlKey])) +
+            '<span class="card-format-pill">' +
+            escapeHtml(fmt) +
             "</span>" +
             "</div>" +
             '<h2 class="card-title">' +
             escapeHtml(model.name) +
             "</h2>" +
-            '<p class="card-desc">' +
-            escapeHtml(model.desc) +
-            "</p>" +
-            '<div class="card-tags">' +
-            tagsHtml +
-            "</div>" +
-            btnHtml +
+            '<div class="card-minimal-foot">' +
+            '<span data-dl-key="' +
+            escapeHtml(dlKey) +
+            '">' +
+            escapeHtml(formatDlText(dlCache[dlKey])) +
+            "</span>" +
+            '<span class="card-arrow">' +
+            escapeHtml(t("click_detail")) +
+            " →</span>" +
             "</div>" +
             "</article>"
           );
         })
         .join("");
 
-      // Fallback SVG if image fails to load
-      gridEl.querySelectorAll(".card-thumb img").forEach((img) => {
-        img.addEventListener("error", () => {
-          const card = img.closest(".model-card");
-          const idx = card ? Number(card.getAttribute("data-idx")) : -1;
-          const cat = safeModels[idx] ? resolveCategory(safeModels[idx]) : "Other";
-          const parent = img.parentElement;
-          img.remove();
-          parent.insertAdjacentHTML("afterbegin", placeholderSvg(cat));
-        });
-      });
-
-      // Open quick-view modal on thumb click
-      gridEl.querySelectorAll("[data-open-modal]").forEach((thumb) => {
-        thumb.addEventListener("click", () => {
-          const i = Number(thumb.getAttribute("data-open-modal"));
+      gridEl.querySelectorAll("[data-open-modal]").forEach((card) => {
+        const openHandler = () => {
+          const i = Number(card.getAttribute("data-open-modal"));
           if (safeModels[i]) openModal(safeModels[i], i + 1);
-        });
-      });
-
-      // Track per-item download clicks
-      gridEl.querySelectorAll("[data-dl-track]").forEach((link) => {
-        link.addEventListener("click", () => {
-          const key = link.getAttribute("data-dl-track");
-          if (key) trackDownload(key);
+        };
+        card.addEventListener("click", openHandler);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openHandler();
+          }
         });
       });
     }
@@ -600,10 +771,32 @@
       });
     }
 
+    rerenderLibrary = () => {
+      renderCategories();
+      renderTags();
+      renderModels();
+      refreshAllDlElements();
+    };
+
     renderCategories();
     renderTags();
     renderModels();
   }
+
+  // Language switcher binding
+  const langToggle = document.getElementById("langToggle");
+  if (langToggle) {
+    langToggle.addEventListener("click", () => {
+      currentLang = currentLang === "vi" ? "en" : "vi";
+      try {
+        localStorage.setItem("arch_skp_lang", currentLang);
+      } catch (_) {}
+      applyStaticI18n();
+      if (rerenderLibrary) rerenderLibrary();
+    });
+  }
+
+  applyStaticI18n();
 
   // ---------- Contact Page Logic ----------
   const contactGrid = document.getElementById("contactGrid");

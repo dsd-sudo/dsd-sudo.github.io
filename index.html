@@ -3,42 +3,51 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Thư viện — Thư viện Kiến trúc</title>
+  <title>ARCH.SKP — Thư viện Kiến trúc</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="has-arch-canvas">
+  <canvas id="archCanvas" class="arch-canvas" aria-hidden="true"></canvas>
+
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="index.html">
         <span class="brand-mark" aria-hidden="true"></span>
         <span data-site-name>ARCH.SKP</span>
       </a>
-      <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false">MENU</button>
+      <div class="header-actions">
+        <button type="button" class="lang-switch" id="langToggle" aria-label="Switch language">
+          <span data-lang="vi" class="active">VI</span>
+          <span class="lang-sep">/</span>
+          <span data-lang="en">EN</span>
+        </button>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false">MENU</button>
+      </div>
       <nav class="nav-links" id="navLinks" aria-label="Điều hướng chính">
-        <a class="nav-link active" href="index.html">Thư viện</a>
-          <a class="nav-link" href="huong-dan.html">Hướng dẫn</a>
-          <a class="nav-link" href="faq.html">Hỏi đáp</a>
-          <a class="nav-link" href="gioi-thieu.html">Giới thiệu</a>
-          <a class="nav-link" href="lien-he.html">Liên hệ</a>
+        <a class="nav-link active" href="index.html" data-i18n="nav_library">Thư viện</a>
+        <a class="nav-link" href="huong-dan.html" data-i18n="nav_guide">Hướng dẫn</a>
+        <a class="nav-link" href="faq.html" data-i18n="nav_faq">Hỏi đáp</a>
+        <a class="nav-link" href="gioi-thieu.html" data-i18n="nav_about">Giới thiệu</a>
+        <a class="nav-link" href="lien-he.html" data-i18n="nav_contact">Liên hệ</a>
       </nav>
     </div>
   </header>
 
   <main>
     <div class="container">
-      <section class="page-hero">
+      <section class="page-hero page-hero-compact">
         <div>
-          <p class="eyebrow">01 / Danh mục lưu trữ</p>
-          <h1 class="page-title">Thư viện tài nguyên kiến trúc</h1>
-          <p class="page-desc" data-site-tagline>Thư viện model SketchUp, Plugin, Lisp CAD và tài nguyên kiến trúc chọn lọc, chia sẻ miễn phí.</p>
+          <p class="eyebrow" data-i18n="hero_eyebrow">01 / ARCHIVE STUDIO</p>
+          <h1 class="page-title" data-i18n="hero_title">Thư viện tài nguyên kiến trúc</h1>
+          <p class="page-desc" data-site-tagline data-i18n="hero_desc">Model SketchUp, Plugin, Lisp CAD chọn lọc — chạm để xem chi tiết.</p>
         </div>
         <div class="hero-meta">
-          <div>TỔNG SỐ: <strong id="totalModels">00</strong> MỤC</div>
-          <div>LƯỢT TRUY CẬP: <strong id="siteVisits">—</strong></div>
-          <div>ĐỊNH DẠNG: <strong>.SKP · .RBZ · .LSP</strong></div>
+          <div><span data-i18n="stat_total">TỔNG SỐ</span>: <strong id="totalModels">00</strong></div>
+          <div><span data-i18n="stat_visits">TRUY CẬP</span>: <strong id="siteVisits">—</strong></div>
+          <div><span data-i18n="stat_format">ĐỊNH DẠNG</span>: <strong>.SKP · .RBZ · .LSP</strong></div>
         </div>
       </section>
 
@@ -51,7 +60,7 @@
               <circle cx="11" cy="11" r="7"></circle>
               <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
             </svg>
-            <input type="text" id="searchInput" class="search-input" placeholder="Tìm theo tên model, plugin, lisp, phiên bản..." autocomplete="off">
+            <input type="text" id="searchInput" class="search-input" placeholder="Tìm nhanh theo tên, định dạng..." autocomplete="off">
             <button type="button" id="searchClear" class="search-clear" aria-label="Xóa từ khóa">&times;</button>
           </div>
           <span class="result-count" id="resultCount"></span>
@@ -59,20 +68,19 @@
         <div class="tag-bar" id="tagBar" role="group" aria-label="Lọc theo thẻ phụ"></div>
       </section>
 
-      <section class="model-grid" id="modelGrid" aria-label="Danh sách tài nguyên"></section>
+      <section class="model-grid model-grid-minimal" id="modelGrid" aria-label="Danh sách tài nguyên"></section>
 
       <div class="modal-backdrop" id="quickViewModal" aria-hidden="true" role="dialog" aria-modal="true">
-        <div class="modal-dialog">
-          <div class="modal-media" id="modalMedia"></div>
+        <div class="modal-dialog modal-dialog-textonly">
           <div class="modal-content">
             <div class="modal-top">
               <div class="card-specs" id="modalSpecs" style="margin:0;"></div>
               <button type="button" class="modal-close" id="modalClose" aria-label="Đóng">&times;</button>
             </div>
-            <h2 class="card-title" id="modalTitle" style="font-size:20px;"></h2>
+            <h2 class="card-title" id="modalTitle"></h2>
             <p class="card-desc" id="modalDesc"></p>
             <div class="card-tags" id="modalTags"></div>
-            <div id="modalAction" style="margin-top:auto;"></div>
+            <div id="modalAction" class="modal-action"></div>
           </div>
         </div>
       </div>
@@ -81,7 +89,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>&copy; <span data-site-name>ARCH.SKP</span> — Chia sẻ tài nguyên Kiến trúc &amp; SketchUp miễn phí.</span>
+      <span>&copy; <span data-site-name>ARCH.SKP</span> — <span data-i18n="footer_note">Chia sẻ tài nguyên Kiến trúc &amp; SketchUp miễn phí.</span></span>
       <span class="footer-mono">FORMAT: .SKP · .RBZ · .LSP · GOOGLE DRIVE</span>
     </div>
   </footer>
